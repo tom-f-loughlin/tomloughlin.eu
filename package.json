@@ -1,0 +1,6 @@
+{
+  "name": "tomloughlin-site",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy", "test": "node test/agents.mjs && node test/worker.mjs && node test/local.mjs && node test/chat-log.mjs" }
+}
