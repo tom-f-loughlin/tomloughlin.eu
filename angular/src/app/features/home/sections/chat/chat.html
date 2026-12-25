@@ -1,0 +1,8 @@
+<button class="tqb" id="tqB" type="button" hidden aria-haspopup="dialog" aria-controls="tq"><i></i>{{ 'Ask about Tom' | t }}</button>
+<section class="tq in" id="tq" hidden role="dialog" aria-labelledby="tqT">
+<header><h2 id="tqT">{{ 'Ask about Tom' | t }}<small>{{ 'An AI assistant, not Tom' | t }}</small></h2><button class="x" id="tqX" type="button" aria-label="Close the chat">×</button></header>
+<ol id="tqL" aria-live="polite"></ol>
+<div class="sug" id="tqS"><button type="button">{{ 'What does Tom do?' | t }}</button><button type="button">{{ 'What did he build at Workday?' | t }}</button><button type="button">{{ 'How can I hire him?' | t }}</button></div>
+<form id="tqF"><input id="tqI" maxlength="500" autocomplete="off" [attr.placeholder]="'Ask a question' | t" aria-label="Your question"><button id="tqG">{{ 'Send' | t }}</button></form>
+<p id="tqN">{{ 'It answers from Tom’s public facts and can be wrong. Please don’t share private details.' | t }}</p>
+</section>

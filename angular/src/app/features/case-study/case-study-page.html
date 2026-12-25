@@ -1,0 +1,20 @@
+@let page = view();
+@let text = page.text;
+@let ui = page.ui;
+<app-reading-layout [reading]="page.reading" [tint]="page.tint">
+  <ng-container ngProjectAs="[eyebrow]">{{ text.sector }}</ng-container>
+  <dl facts class="facts">
+    <div><dt>{{ ui.client }}</dt><dd>{{ text.client }}</dd></div>
+    <div><dt>{{ ui.sector }}</dt><dd>{{ text.sector }}</dd></div>
+    <div class="metric"><dt>{{ ui.outcome }}</dt><dd><span class="numeral">{{ page.figure }}</span><br />{{ text.unit }}</dd></div>
+  </dl>
+  <div class="story">
+    <section><h2>{{ ui.challenge }}</h2><p>{{ text.challenge }}</p></section>
+    <section>
+      <h2>{{ ui.approach }}</h2>
+      <ol>@for (step of text.approach; track $index) {<li>{{ step }}</li>}</ol>
+    </section>
+    <section><h2>{{ ui.contribution }}</h2><p>{{ text.contribution }}</p></section>
+    <section class="outcome"><h2>{{ page.figure }}</h2><p>{{ text.result }}</p></section>
+  </div>
+</app-reading-layout>

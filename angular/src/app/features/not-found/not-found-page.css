@@ -1,0 +1,8 @@
+body{margin:0;min-height:100dvh;display:grid;align-content:center;padding:32px clamp(20px,8vw,120px);box-sizing:border-box;background:#06142e;color:#f8fbff;font:400 18px/1.55 Geist,"Helvetica Neue",Arial,sans-serif}
+h1{margin:0;font-size:clamp(38px,6vw,76px);font-weight:600;line-height:1.04;letter-spacing:-.04em}
+p{max-width:46ch;margin:18px 0 28px;color:#bccbe2}
+nav{display:flex;flex-wrap:wrap;gap:12px}
+a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;border:1px solid #ffffff5e;color:#f8fbff;text-decoration:none;font-weight:550}
+a:first-child{background:#f8fbff;color:#06142e;border-color:#f8fbff}
+a:hover{border-color:#e8c48a}
+a:focus-visible{outline:3px solid #e8c48a;outline-offset:3px}

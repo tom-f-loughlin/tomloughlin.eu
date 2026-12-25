@@ -1,0 +1,4 @@
+<dialog id="place" aria-labelledby="ph1"><header><h2 id="ph1">{{ 'Change place or language' | t }}</h2><button type="button" class="x" data-x>{{ 'Close' | t }}</button></header><div class="pf"><p>{{ 'Place changes the drawing. Language changes the whole page.' | t }}</p>
+<label>{{ 'Landmarks' | t }}<small>{{ 'Which place is drawn next to Prague' | t }}</small><select id="cc"></select></label>
+<label>{{ 'Language' | t }}<small>{{ 'Every page, not only the banner' | t }}</small><select id="lg"></select></label>
+<form id="aiF"><label>{{ 'Or let AI draw your town' | t }}<input id="aiQ" maxlength="40" placeholder="Galway" autocomplete="address-level2"></label><button class="btn" id="aiGo">{{ 'Draw it with AI' | t }}</button><p id="aiT" role="status">Claude draws three landmarks as line art. It uses your own Claude account.</p></form></div></dialog>

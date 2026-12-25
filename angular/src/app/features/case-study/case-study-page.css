@@ -1,0 +1,30 @@
+/* Case study: the facts, and the story along a thread. */
+.facts,.facts div,.story>section,.story ol{display:grid}
+.facts dt{order:-1}
+.facts{grid-template-columns:1fr 1fr 1.5fr;gap:clamp(20px,3vw,48px);margin:clamp(40px,5vw,64px) 0 0;padding:0;border:0}
+.facts div{align-content:start;gap:4px;padding-top:18px;border-top:1px solid #ffffff2b}
+.facts dt{color:var(--mute);font-size:15px;font-weight:400;line-height:1.5}
+.facts dd{font-weight:550;letter-spacing:-.02em;line-height:1.35}
+.metric .numeral{color:var(--tint);-webkit-text-stroke:0;font-size:clamp(48px,5.6vw,80px);font-weight:600;line-height:1.05;letter-spacing:-.05em}
+.story{display:block;padding:clamp(48px,6vw,88px) var(--side)}
+.story>section{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px clamp(24px,5vw,72px);padding:clamp(32px,3.6vw,48px) 0;background:none;border-top:1px solid #06142e2e}
+.story>section:first-child{border-top:0}
+.story .label{display:none}
+.story h2{max-width:none;font-size:clamp(26px,2.7vw,36px);font-weight:600;line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
+.story :is(p,ol){max-width:62ch;font-size:clamp(17px,1.4vw,19px);line-height:1.62}
+.story ol{gap:14px;padding:0;list-style:none;counter-reset:n}
+.story li{position:relative;padding-left:36px;counter-increment:n}
+.story li::before{content:counter(n);position:absolute;left:0;color:var(--soft);font-weight:550}
+.story .outcome{align-items:center;margin-top:clamp(16px,2vw,28px);padding:clamp(28px,4vw,52px);background:var(--navy);color:var(--white);border:0;border-radius:24px}
+.story .outcome h2{color:var(--tint);font-size:clamp(48px,6vw,84px);line-height:1;letter-spacing:-.05em}
+@media(min-width:1000px){
+/* the thread from the home page: a line with a stop at every part */
+.story::before{content:"";position:absolute;left:calc(var(--side) - 28px);top:clamp(48px,6vw,88px);bottom:clamp(48px,6vw,88px);width:1.5px;background:var(--navy)}
+.story>section::before{content:"";position:absolute;left:-34px;top:calc(clamp(32px,3.6vw,48px) + 13px);width:13px;height:13px;border:2px solid var(--navy);border-radius:50%;background:var(--ice)}
+.story .outcome::before{top:calc(50% - 6px);background:var(--gold)}
+}
+@media(max-width:760px){
+.facts{grid-template-columns:1fr 1fr}
+.metric{grid-column:1/-1}
+.story>section{grid-template-columns:minmax(0,1fr)}
+}
