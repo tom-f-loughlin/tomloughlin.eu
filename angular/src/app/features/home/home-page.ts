@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { TextPipe } from '@core/i18n/pipes';
+import { afterNextRender, ChangeDetectionStrategy, Component, DOCUMENT, inject, ViewEncapsulation } from '@angular/core';
 import { About } from './sections/about/about';
 import { AgentsDialog } from './sections/agents-dialog/agents-dialog';
 import { BriefDialog } from './sections/brief-dialog/brief-dialog';
 import { Career } from './sections/career/career';
 import { Chat } from './sections/chat/chat';
+import { Contact } from './sections/contact/contact';
 import { Hero } from './sections/hero/hero';
 import { HockeyDialog } from './sections/hockey-dialog/hockey-dialog';
 import { Impact } from './sections/impact/impact';
@@ -19,16 +21,27 @@ import { Writing } from './sections/writing/writing';
 
 @Component({
   selector: 'app-home-page',
-  imports: [About, AgentsDialog, BriefDialog, Career, Chat, Hero, HockeyDialog, Impact, Method, PlaceDialog, QuestDialog, SearchDialog, Services, SiteHeader, Words, Work, Writing],
+  imports: [About, AgentsDialog, BriefDialog, Career, Chat, Contact, Hero, HockeyDialog, Impact, Method, PlaceDialog, QuestDialog, SearchDialog, Services, SiteHeader, Words, Work, Writing, TextPipe],
   template: `
+    <a class="skip" href="#main">{{ 'Skip to content' | t }}</a>
     <app-site-header />
+    <svg id="thread" aria-hidden="true"></svg>
     <main id="main">
       <app-hero /><app-impact /><app-services /><app-method /><app-work /><app-about /><app-career /><app-words /><app-writing />
     </main>
+    <app-contact />
     <app-search-dialog /><app-place-dialog /><app-brief-dialog /><app-agents-dialog /><app-quest-dialog /><app-hockey-dialog /><app-chat />
   `,
   styleUrl: './styles/home.css',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomePage {}
+export class HomePage {
+  constructor() {
+    const document = inject(DOCUMENT);
+    // Only `ng serve` gets here: built pages ship no Angular, and tools/finish.mjs adds the same two scripts.
+    afterNextRender(() => {
+      for (const src of ['/d3-lite.js', '/stage.js']) document.body.append(Object.assign(document.createElement('script'), { src, async: false }));
+    });
+  }
+}

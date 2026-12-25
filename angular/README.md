@@ -1,6 +1,6 @@
 # tomloughlin.eu in Angular
 
-**Status: not finished. Do not deploy this live.** The home page still misses its contact section and its script (drawings, search, chat, game).
+**Status: the home page is complete for local use.** Its contact section is a component. Its script (drawings, search, chat, game) is `public/stage.js`, carried over from the 2026 site; `tools/finish.mjs` adds it to the built home pages. Check it on the preview before any live deploy.
 
 ## Read it in this order
 

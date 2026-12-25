@@ -23,9 +23,13 @@ for (const file of pages) {
   // Angular reports a page that failed and carries on. A page without a heading must stop the build.
   if (!/<h1\b[^>]*>(?:<[^>]+>)*[^<\s]/.test(html) || !/<title>[^<]+/.test(html)) throw new Error(`${file} did not render.`);
   if (left.length) throw new Error(`${file} still has a script: ${left[0]}`);
+  // only the home page runs a script; the Worker fills in the settings
+  const page = html.includes('<app-home-page')
+    ? html.replace('</body>', () => `<script>self.SITE={mixpanelToken:'',mixpanelHost:'https://api-eu.mixpanel.com',agentEndpoint:'',chatEndpoint:'',chatSaved:false}</script><script src="/d3-lite.js" defer></script><script src="/stage.js" defer></script></body>`)
+    : html;
   // /de/index.html becomes /de.html, so the address has no slash at the end
   const flat = file === 'index.html' ? file : file.replace(/\/index\.html$/, '.html');
-  fs.writeFileSync(path.join(OUT, flat), html);
+  fs.writeFileSync(path.join(OUT, flat), page);
   if (flat !== file) fs.rmSync(at);
   count++;
 }
