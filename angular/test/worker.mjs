@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import worker from '../worker/index.js';
+import { OUT } from './built.mjs';
 
-const OUT = new URL('../dist/site/browser', import.meta.url).pathname, TYPES = { html: 'text/html', xml: 'application/xml', txt: 'text/plain', js: 'text/javascript' };
+const TYPES = { html: 'text/html', xml: 'application/xml', txt: 'text/plain', js: 'text/javascript' };
 const ASSETS = { fetch: async (r) => {
   const p = new URL(r.url).pathname, file = p === '/' ? '/index.html' : /\.\w+$/.test(p) ? p : p + '.html', at = OUT + file;
   if (!fs.existsSync(at)) return new Response(null, { status: 404 });
@@ -45,4 +46,11 @@ assert.equal((await get('/writing/ai-needs-closed-worlds', 'tomloughlin.eu', { h
 assert.equal((await get('/', 'tomloughlin.eu', { headers: { 'if-none-match': '"x"' } })).status, 200);
 assert.equal((await get('/', 'tomloughlin-preview.x.workers.dev')).headers.get('x-robots-tag'), 'noindex');
 const map = await (await get('/sitemap.xml')).text(); assert.equal(map.match(/<loc>/g).length, 61); for (const p of every) assert.ok(map.includes(`<loc>https://tomloughlin.eu${p}</loc>`), `sitemap: ${p}`);
+// the scripts of the home page: named after their content, kept for a year, and allowed by the policy
+for (const l of LANGS) {
+  const r = await get(at(l, '/')), html = await r.text(), nonce = /'nonce-(\w+)'/.exec(r.headers.get('content-security-policy'))[1], tags = [...html.matchAll(/<script\b(?![^>]*ld\+json)([^>]*)>/g)].map((m) => m[1].trim());
+  assert.equal(tags.length, 3, `${l}: settings, d3 and stage`); assert.equal(tags[0], `nonce="${nonce}"`);
+  assert.ok(html.includes("chatEndpoint:'/api/chat',chatSaved:false") && html.includes("agentEndpoint:'/api/agent-visit'"), `${l}: the settings are filled in`);
+  for (const tag of tags.slice(1)) { const js = await get(/src="([^"]+)" defer/.exec(tag)[1]); assert.equal(js.status, 200, tag); assert.match(js.headers.get('cache-control'), /immutable/, tag); }
+}
 console.log(`All Worker checks pass: ${pages} pages in 12 languages.`);
