@@ -1,33 +1,37 @@
 /** What is the same in every language: the order of the article, its code and links. The words are in the language files. */
+import type { ArgumentsOf, MessageKey, TextKey } from './content';
 
-/** What {0}, {1} … stand for in a sentence: a piece of code or a link. */
+/** What stands in a gap of a sentence: a piece of code or a link. */
 export type Slot = { readonly code: string } | { readonly link: string; readonly label: string };
-/** A sentence and what stands in its gaps. `Text` is a line number in `article.texts` here, and the words themselves on the page. */
-export interface Line<Text> { readonly text: Text; readonly slots: readonly Slot[] }
-/** What each kind of block holds. A new kind starts here. It also needs a function in FILL and a case in article-page.html. */
-interface Blocks<Text> {
-  readonly paragraph: Line<Text>;
-  readonly heading: Line<Text>;
-  readonly quote: Line<Text>;
-  readonly list: { readonly items: readonly Line<Text>[] };
+/** A sentence and what stands in its gaps, by name. */
+export interface Line { readonly text: MessageKey; readonly slots: Readonly<Record<string, Slot>> }
+/** What each kind of block holds: `Text` is plain and `Rich` can hold bold words, code and links. A new kind starts here. It also needs a function in FILL and a case in article-page.html. */
+interface Blocks<Text, Rich> {
+  readonly paragraph: { readonly text: Rich };
+  readonly heading: { readonly text: Text };
+  readonly quote: { readonly text: Rich };
+  readonly list: { readonly items: readonly Rich[] };
   readonly code: { readonly language: string; readonly code: string };
-  readonly table: { readonly head: readonly Text[]; readonly rows: readonly (readonly Line<Text>[])[] };
+  readonly table: { readonly head: readonly Text[]; readonly rows: readonly { readonly name: Text; readonly cells: readonly Rich[] }[] };
 }
-export type BlockKind = keyof Blocks<unknown>;
+export type BlockKind = keyof Blocks<unknown, unknown>;
 /** Any block, or with a `Kind` only the blocks of that kind. */
-export type Block<Text, Kind extends BlockKind = BlockKind> = { [K in Kind]: { readonly kind: K } & Blocks<Text>[K] }[Kind];
+export type Block<Text, Rich, Kind extends BlockKind = BlockKind> = { [K in Kind]: { readonly kind: K } & Blocks<Text, Rich>[K] }[Kind];
+/** A block as it is written here: names of messages, not yet words. */
+export type SourceBlock<Kind extends BlockKind = BlockKind> = Block<TextKey, Line, Kind>;
 
 const code = (value: string): Slot => ({ code: value });
-const line = (text: number, ...slots: Slot[]): Line<number> => ({ text, slots });
-const p = (text: number, ...slots: Slot[]): Block<number> => ({ kind: 'paragraph', text, slots });
-const h = (text: number): Block<number> => ({ kind: 'heading', ...line(text) });
-const sample = (language: string, value: string): Block<number> => ({ kind: 'code', language, code: value });
+/** A missing or misspelled gap stops the build. */
+const line = <Key extends MessageKey>(text: Key, ...[slots]: ArgumentsOf<Key, Slot>): Line => ({ text, slots: slots ?? {} });
+const p = <Key extends MessageKey>(text: Key, ...slots: ArgumentsOf<Key, Slot>): SourceBlock => ({ kind: 'paragraph', text: line(text, ...slots) });
+const h = (text: TextKey): SourceBlock => ({ kind: 'heading', text });
+const sample = (language: string, value: string): SourceBlock => ({ kind: 'code', language, code: value });
 
-const BLOCKS: readonly Block<number>[] = [
-  p(0), p(1), p(2, code('resolve')), p(3), p(4),
-  { kind: 'list', items: [line(5), line(6), line(7), line(8), line(9)] },
-  p(10, code('resolve')), p(11),
-  h(12), p(13), p(14, code('resolve')), p(15), p(16),
+const BLOCKS: readonly SourceBlock[] = [
+  p('article.closedWorlds.intro.thesis'), p('article.closedWorlds.intro.selection'), p('article.closedWorlds.intro.registry', { resolve: code('resolve') }), p('article.closedWorlds.intro.rule'), p('article.closedWorlds.intro.contract.lead'),
+  { kind: 'list', items: [line('article.closedWorlds.intro.contract.identity'), line('article.closedWorlds.intro.contract.shape'), line('article.closedWorlds.intro.contract.authority'), line('article.closedWorlds.intro.contract.time'), line('article.closedWorlds.intro.contract.effect')] },
+  p('article.closedWorlds.intro.contract.samples', { resolve: code('resolve') }), p('article.closedWorlds.intro.modelSide'),
+  h('article.closedWorlds.table.title'), p('article.closedWorlds.table.origin'), p('article.closedWorlds.table.add', { resolve: code('resolve') }), p('article.closedWorlds.table.retire'), p('article.closedWorlds.table.samples'),
   sample('ts', `type LineRow = {
   key: 'LINE_4' | 'LINE_9'
   version: number
@@ -38,14 +42,14 @@ const lines: Record<LineRow['key'], LineRow> = {
   LINE_4: { key: 'LINE_4', version: 3, state: 'running' },
   LINE_9: { key: 'LINE_9', version: 1, state: 'stopped' },
 }`),
-  p(17),
+  p('article.closedWorlds.table.lookup'),
   sample('ts', `function resolveLine(key: string) {
   const row = lines[key as LineRow['key']]
   if (!row) return { status: 'not_found' as const, key }
   return { status: 'found' as const, row, version: row.version }
 }`),
-  p(18, code(`resolveLine('LINE_4')`), code(`resolveLine('LINE_12')`), code('not_found'), code('LINE_9'), code(`resolveLine('LINE_9')`), code('not_found')),
-  h(19), p(20), p(21),
+  p('article.closedWorlds.table.result', { callFour: code(`resolveLine('LINE_4')`), callTwelve: code(`resolveLine('LINE_12')`), notFound: code('not_found'), lineNine: code('LINE_9'), callNine: code(`resolveLine('LINE_9')`) }),
+  h('article.closedWorlds.openWorld.title'), p('article.closedWorlds.openWorld.problem'), p('article.closedWorlds.openWorld.misses'),
   sample('tsx', `// A row in the table. This is the entry.
 const line = resolveLine('LINE_4')
 
@@ -56,16 +60,16 @@ const DEBUG_TRACE_FLAGS = { verbose: false, spans: false }
 function LinePanel({ isLineLive = false }: { isLineLive?: boolean }) {
   return isLineLive ? <Running /> : <Stopped />
 }`),
-  p(22, code('LINE_4')), p(23),
-  { kind: 'table', head: [24, 25, 26], rows: [
-    [line(27), line(28, code('LINE_12'), code('resolveLine')), line(29, code('LINE_9'), code('not_found'))],
-    [line(30), line(31), line(32)],
-    [line(33), line(34), line(35)],
+  p('article.closedWorlds.openWorld.search', { lineFour: code('LINE_4') }), p('article.closedWorlds.openWorld.skill'),
+  { kind: 'table', head: ['article.closedWorlds.openWorld.cases.column.case', 'article.closedWorlds.openWorld.cases.column.add', 'article.closedWorlds.openWorld.cases.column.retire'], rows: [
+    { name: 'article.closedWorlds.openWorld.cases.lineTable.name', cells: [line('article.closedWorlds.openWorld.cases.lineTable.add', { lineTwelve: code('LINE_12'), resolveLine: code('resolveLine') }), line('article.closedWorlds.openWorld.cases.lineTable.retire', { lineNine: code('LINE_9'), notFound: code('not_found') })] },
+    { name: 'article.closedWorlds.openWorld.cases.toggleSkill.name', cells: [line('article.closedWorlds.openWorld.cases.toggleSkill.add'), line('article.closedWorlds.openWorld.cases.toggleSkill.retire')] },
+    { name: 'article.closedWorlds.openWorld.cases.noLookup.name', cells: [line('article.closedWorlds.openWorld.cases.noLookup.add'), line('article.closedWorlds.openWorld.cases.noLookup.retire')] },
   ] },
-  h(36),
-  p(37, { link: 'https://a2ui.org/introduction/what-is-a2ui/', label: 'A2UI' }),
-  p(38, { link: 'https://github.com/google/A2A/blob/7b900e77/docs/specification.md', label: 'A2A' }, { link: 'https://a2ui.org/specification/v1.0-a2ui-extension-specification/', label: 'A2UI A2A extension' }),
-  p(39), p(40),
+  h('article.closedWorlds.ui.title'),
+  p('article.closedWorlds.ui.protocol', { a2ui: { link: 'https://a2ui.org/introduction/what-is-a2ui/', label: 'A2UI' } }),
+  p('article.closedWorlds.ui.agents', { a2a: { link: 'https://github.com/google/A2A/blob/7b900e77/docs/specification.md', label: 'A2A' }, a2aExtension: { link: 'https://a2ui.org/specification/v1.0-a2ui-extension-specification/', label: 'A2UI A2A extension' } }),
+  p('article.closedWorlds.ui.placeholder'), p('article.closedWorlds.ui.sketch'),
   sample('tsx', `type LineStatusProps = { lineId: string; state: 'running' | 'stopped' }
 
 export function LineStatus({ lineId, state }: LineStatusProps) {
@@ -103,9 +107,13 @@ export function resolveWidget(ref: WidgetRef) {
   }
 }`),
   sample('json', `{ "id": "LineStatus", "props": { "lineId": "LINE_4", "state": "running" } }`),
-  p(41, code('resolveWidget'), code('found'), code('{ "id": "SuperLineStatus", ... }'), code('not_found'), code('{ "id": "LineStatus", "props": { "lineId": "LINE_4", "state": "maybe" } }'), code('invalid'), code('LineStatus'), code('not_found')),
-  p(42, code('lineId'), code('resolveLine')), p(43),
-  h(44), p(45), { kind: 'quote', ...line(46) },
+  p('article.closedWorlds.ui.result', { resolveWidget: code('resolveWidget'), found: code('found'), unknownWidget: code('{ "id": "SuperLineStatus", ... }'), notFound: code('not_found'), invalidProps: code('{ "id": "LineStatus", "props": { "lineId": "LINE_4", "state": "maybe" } }'), invalid: code('invalid'), lineStatus: code('LineStatus') }),
+  p('article.closedWorlds.ui.twoTables', { lineId: code('lineId'), resolveLine: code('resolveLine') }), p('article.closedWorlds.ui.limits'),
+  h('article.closedWorlds.conclusion.title'), p('article.closedWorlds.conclusion.rule'), { kind: 'quote', text: line('article.closedWorlds.conclusion.thesis') },
 ];
 
-export const ARTICLE = { slug: 'ai-needs-closed-worlds', published: '2026-10-09', blocks: BLOCKS } as const;
+export const ARTICLE = {
+  slug: 'ai-needs-closed-worlds', published: '2026-10-09',
+  tags: ['article.closedWorlds.tag.aiAgents', 'article.closedWorlds.tag.registries', 'article.closedWorlds.tag.a2ui', 'article.closedWorlds.tag.uiArchitecture'],
+  blocks: BLOCKS,
+} as const satisfies { slug: string; published: string; tags: readonly TextKey[]; blocks: readonly SourceBlock[] };

@@ -23,7 +23,7 @@ import { Writing } from './sections/writing/writing';
   selector: 'app-home-page',
   imports: [About, AgentsDialog, BriefDialog, Career, Chat, Contact, Hero, HockeyDialog, Impact, Method, PlaceDialog, QuestDialog, SearchDialog, Services, SiteHeader, Words, Work, Writing, TextPipe],
   template: `
-    <a class="skip" href="#main">{{ 'Skip to content' | t }}</a>
+    <a class="skip" href="#main">{{ 'home.skipToContent' | t }}</a>
     <app-site-header />
     <svg id="thread" aria-hidden="true"></svg>
     <main id="main">

@@ -22,23 +22,23 @@ export const hockeyPage = ({ language }: Locale): Page<NoView> => ({
   },
 });
 
-/** The English home page has its own title and text. The others are built from words that are already translated. */
-const wordsFor = ({ language, content: { home } }: Locale): { title: string; description: string } =>
+/** The English home page has its own title and text. The others are built from messages the page already has. */
+const wordsFor = ({ language, text }: Locale): { title: string; description: string } =>
   language === DEFAULT_LANGUAGE
     ? { title: 'Tom Loughlin, UI Systems Architect in Prague', description: 'UI architecture audits, Angular modernization and agent-ready UI systems. 13+ years in production software. Irish, based in Prague, open to consulting.' }
-    : { title: `Tom Loughlin, ${home['UI systems architect']}`, description: `${home['I take on complex UI systems and leave them easier to change, faster to use and safer to own.']} ${home['AI-native UI systems architect. Irish, based in Prague.']}` };
+    : { title: `Tom Loughlin, ${text('home.profile.jobTitle')}`, description: `${text('home.profile.summary')} ${text('home.hero.role')}` };
 
 /** Who Tom is, in the words of the page, for the knowledge panels of search engines. */
-const profile = ({ language, link, content: { home } }: Locale, title: string, description: string): readonly JsonLd[] => [
+const profile = ({ language, link, text }: Locale, title: string, description: string): readonly JsonLd[] => [
   { '@type': 'WebSite', ...SITE_ID, url: `${SITE.origin}/`, name: SITE.name, publisher: PERSON_ID },
   { '@type': 'ProfilePage', '@id': `${SITE.origin}${link('/')}#page`, url: SITE.origin + link('/'), name: title, inLanguage: language, isPartOf: SITE_ID, mainEntity: PERSON_ID },
   {
-    '@type': 'Person', ...PERSON_ID, name: SITE.name, jobTitle: home['UI systems architect'], description, url: `${SITE.origin}/`, image: `${SITE.origin}/brand/tom-loughlin.jpg`,
+    '@type': 'Person', ...PERSON_ID, name: SITE.name, jobTitle: text('home.profile.jobTitle'), description, url: `${SITE.origin}/`, image: `${SITE.origin}/brand/tom-loughlin.jpg`,
     nationality: { '@type': 'Country', name: 'Ireland' },
     address: { '@type': 'PostalAddress', addressLocality: 'Prague', addressCountry: 'CZ' },
     worksFor: [{ '@type': 'Organization', name: 'Workday' }, { '@type': 'Organization', name: 'Hysch' }],
     knowsAbout: ['UI architecture', 'Frontend architecture', 'Angular', 'React', 'RxJS', 'TypeScript', 'Kotlin', 'Flutter', 'Design systems', 'Agent-ready UI', 'A2UI'],
     sameAs: ['https://www.linkedin.com/in/tom-loughlin-9a8ab459/', 'https://github.com/tom-f-loughlin'],
-    makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: home[s.name], description: home[s.summary] } })),
+    makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: text(s.name), description: text(s.summary) } })),
   },
 ];
