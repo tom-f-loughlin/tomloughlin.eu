@@ -175,6 +175,19 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   p.close();
 }
 
+// visit counts: opened case studies and articles, and the language after the back button
+{
+  const p = await open('/de', { fetch: files }), said = (event) => p.window.siteEvents().filter((e) => e.event === event).map((e) => e.properties);
+  await p.run(3000);
+  p.trusted(p.document.querySelector('#case1 a'));
+  p.trusted(p.document.querySelector('#writing a'));
+  assert.deepEqual([said('Case Study Read')[0]?.destination, said('Article Opened')[0]?.destination, said('Article Opened')[0]?.language], ['tomloughlin.eu/de/case-studies/offline-retail-sync', 'tomloughlin.eu/de/writing/ai-needs-closed-worlds', 'de']);
+  p.$('lg').value = 'fr'; p.window.dispatchEvent(new p.window.Event('pageshow'));
+  assert.equal(p.$('lg').value, 'de');
+  clean(p, 'visit counts');
+  p.close();
+}
+
 // German: every text of stage.js that the language files have is translated, also later
 {
   const german = JSON.parse(fs.readFileSync(`${OUT}/i18n/home-de.json`, 'utf8'));

@@ -300,3 +300,7 @@ dialog>header{display:flex;align-items:center;justify-content:space-between;gap:
 @media(max-width:520px){.tq{right:8px;left:8px;bottom:8px;width:auto;height:min(78dvh,560px)}}
 @media(prefers-reduced-motion:reduce){.tq{transition:none}.tq li.w::after{animation:none}}
 @media print{.tqb,.tq{display:none}}
+/* without scripts nothing can open or change, so everything is shown */
+@media(scripting:none){.jb{display:grid;grid-template-columns:minmax(0,1fr)}.job h3 i,#qF,#qRail,.wb,.sc .act button,.sys{display:none}.solin[hidden],#qAll[hidden]{display:block}.solin+.solin{margin-top:40px}
+#qW{display:none}#qAll{width:min(1280px,100% - 2*var(--gut));margin:28px auto}#qAll figure{margin:0 0 32px}#qAll blockquote{margin:0 0 10px;line-height:1.5}#qAll blockquote+p{display:none}#qAll mark{background:none;color:var(--gold)}#qAll b{margin-right:10px}
+#deck,.stg{height:auto;min-height:0}.stg,.ovv,.sc{position:static;width:auto}.stg{padding:28px max(var(--gut),calc((100vw - 1280px)/2))}#world,.fh,.ovg em{display:none}.sc{margin-top:48px}.stg .off{opacity:1;filter:none;visibility:visible}}

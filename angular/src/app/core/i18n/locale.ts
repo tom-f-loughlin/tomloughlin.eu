@@ -25,6 +25,10 @@ export const localeOf = (language: Language, messages: Messages): Locale => ({
   link: (path) => pathIn(language, path),
 });
 
+/** A day such as 2026-10-09, written the way the reader writes it. */
+export const dateIn = (language: Language, day: string): string =>
+  new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(day));
+
 /** Holds the locale of the current page. The router fills it before anything renders. */
 @Injectable({ providedIn: 'root' })
 export class LocaleStore {

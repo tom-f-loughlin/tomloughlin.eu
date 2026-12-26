@@ -80,6 +80,8 @@ export async function open(page, { settings = {}, calm = false, width = 1280, fe
   });
   window.eval(`performance.now = __now; Math.random = __random;
     Date = class extends Date { constructor(...a) { a.length ? super(...a) : super(__start + __now()); } static now() { return __start + __now(); } };`);
+  const clicks = [], listen = window.addEventListener.bind(window);
+  window.addEventListener = (type, f, how) => { if (type === 'click') clicks.push(f); listen(type, f, how); };
   prepare(document);
   if (Object.keys(settings).length) window.SITE = { ...settings };
   for (const name of ['d3-lite', 'stage']) script(html, name).runInContext(dom.getInternalVMContext());
@@ -89,6 +91,8 @@ export async function open(page, { settings = {}, calm = false, width = 1280, fe
     $: look,
     $$: (q) => [...document.querySelectorAll(q)],
     dice: (f) => { random = f; },
+    /** Tells the page-wide listeners about a click by a real person. A click made by a script is never `isTrusted`. */
+    trusted: (target) => clicks.forEach((f) => f({ target, isTrusted: true, preventDefault() {} })),
     /** Scrolls an element into view, as far as stage.js can tell. */
     async show(...elements) {
       for (const e of elements) for (const o of observers) if (o instanceof Intersections && o.on.has(e)) o.f([{ target: e, isIntersecting: true, intersectionRatio: 1 }]);

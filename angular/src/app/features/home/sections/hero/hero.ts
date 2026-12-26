@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { LocaleStore } from '@core/i18n/locale';
 import { TextPipe } from '@core/i18n/pipes';
+import { nameOf } from '@content/languages';
 
 @Component({
   selector: 'app-hero',
@@ -7,4 +9,6 @@ import { TextPipe } from '@core/i18n/pipes';
   templateUrl: './hero.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Hero {}
+export class Hero {
+  protected readonly language = nameOf(inject(LocaleStore).current().language);
+}

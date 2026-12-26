@@ -182,6 +182,12 @@ it('every recommendation is on the page, with its best words marked', async () =
   expect(textIn(words, '#qM')).toBe('“His exceptional drive and architectural vision make him a standout engineer.”');
 });
 
+it('writes dates, numbers and the language name the way the reader does', async () => {
+  expect(textIn(await render(Writing, 'de'), 'time')).toBe('9. Oktober 2026');
+  expect(textIn(await render(Hero, 'de'), '#whereT')).toBe('Deutsch');
+  expect(textsIn(await render(Impact, 'de'), '.nums .n')).toContain('0,5M');
+});
+
 it('every service is on the page, and the first one shows', async () => {
   const services = await render(Services);
   expect(textsIn(services, '#ask1 button')).toHaveLength(4);
