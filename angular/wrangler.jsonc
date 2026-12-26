@@ -9,6 +9,8 @@
   // a setting added in the Cloudflare dashboard stays. This works for every environment, and only from here.
   "keep_vars": true,
   "ai": { "binding": "AI" },
+  // errors are kept, requests are not: a request holds the address of the visitor
+  "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": false } },
   // the exact count of chat questions, one counter for each visitor
   "durable_objects": { "bindings": [{ "name": "CHAT_COUNTERS", "class_name": "ChatCounter" }] },
   "migrations": [{ "tag": "chat-counter", "new_sqlite_classes": ["ChatCounter"] }],
@@ -35,7 +37,7 @@
         { "name": "KEY_LIMIT", "namespace_id": "7203", "simple": { "limit": 30, "period": 60 } }
       ],
       "triggers": { "crons": ["17 3 * * *"] },
-      "observability": { "enabled": true }
+      "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": false } }
     }
   }
 }

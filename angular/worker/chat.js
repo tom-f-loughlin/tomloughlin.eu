@@ -64,7 +64,7 @@ export async function chat(request, env, later = () => {}) {
       why.push('empty');
     } catch (e) {
       const text = String(e?.message || e); why.push((text.match(/\b\d{4}\b/) || ['failed'])[0]);
-      console.error('chat:', model, text.slice(0, 200));
+      console.error('chat:', model, why.at(-1)); // the error number only: the text could repeat the question
     }
   }
   keep('');

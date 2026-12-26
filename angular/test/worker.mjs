@@ -37,8 +37,12 @@ for (const l of LANGS) for (const p of PAGES) {
 }
 for (const p of PAGES.slice(0, 4)) assert.equal(new Set(LANGS.map((l) => titles.get(at(l, p)))).size, 12, `${p}: a title per language`);
 
-const moved = { '/en': '/', '/en/': '/', '/index.html': '/', '/de/': '/de', '/hockey/': '/hockey', '/writing/ai-needs-closed-worlds/': '/writing/ai-needs-closed-worlds', '/de/index.html': '/de', '/en/writing/ai-needs-closed-worlds': '/writing/ai-needs-closed-worlds' };
-for (const [from, to] of Object.entries(moved)) { const r = await get(from + '?a=1'); assert.equal(r.status, 301, from); assert.equal(r.headers.get('location'), `https://tomloughlin.eu${to}?a=1`, from); }
+const moved = { '/en': '/', '/en/': '/', '/index.html': '/', '/de/': '/de', '/hockey/': '/hockey', '/de/index.html': '/de', '/en/writing/ai-needs-closed-worlds': '/writing/ai-needs-closed-worlds' };
+for (const [from, to] of Object.entries(moved)) { const r = await get(from + '?a=1'); assert.equal(r.status, 301, from); assert.equal(r.headers.get('cache-control'), 'no-cache', 'a redirect can change later'); assert.equal(r.headers.get('location'), `https://tomloughlin.eu${to}?a=1`, from); }
+// the site before this one sent these to the address with a slash for good, and browsers remember it: a redirect back would never end
+for (const at of ['/writing/ai-needs-closed-worlds/', '/case-studies/industrial-ui-contract/', '/case-studies/offline-retail-sync/', '/case-studies/reactive-healthcare-performance/']) {
+  const r = await get(at); assert.equal(r.status, 200, at); assert.ok((await r.text()).includes(`<link rel="canonical" href="https://tomloughlin.eu${at.slice(0, -1)}"`), at);
+}
 assert.equal((await get('/de?x=1', 'www.tomloughlin.eu')).headers.get('location'), 'https://tomloughlin.eu/de?x=1');
 for (const lost of ['/nothing', '/xx', '/writing/no', '//evil.example', '/de/hockey']) { const r = await get(lost); assert.equal(r.status, 404, lost); assert.match(await r.text(), /This page isn’t here/); }
 assert.equal((await get('/', 'tomloughlin.eu', { method: 'POST' })).status, 405);

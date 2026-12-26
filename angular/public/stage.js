@@ -829,7 +829,7 @@ T('Page Viewed',{referrer:ref,...utm,reduced_motion:still,browser_language:navig
 // clicks, named by what they do
 addEventListener('click',e=>{const a=e.target.closest?.('a,button,summary');if(!a||!e.isTrusted)return;const h=a.getAttribute('href')||'',i=a.id;
   if(/^mailto:/.test(h)||/^tel:/.test(h))T('Contact Link Clicked',{method:h.split(':')[0]==='tel'?'phone':'email',section:sec(a)});
-  else if(/^https?:/.test(h))T(h.includes('/case-studies/')?'Case Study Read':'Outbound Link Clicked',{destination:new URL(h).hostname+new URL(h).pathname,section:sec(a)});
+  else if(/^https?:|\/(case-studies|writing)\//.test(h)){const u=new URL(h,location.href);T(h.includes('/case-studies/')?'Case Study Read':h[0]==='/'?'Article Opened':'Outbound Link Clicked',{destination:u.hostname+u.pathname,section:sec(a)})}
   else if(h==='#contact'||i==='goWork')T('Call To Action Clicked',{label:txt(a),section:sec(a)});
   else if(h[0]==='#'&&a.closest('nav,.nav'))T('Navigation Used',{target:h.slice(1),from:sec(a)});
   else if(/^p[0-3]$/.test(i))T('Service Selected',{service:['UI architecture audit','UI modernization','Technical delivery leadership','Agent-ready UI architecture'][i[1]]});

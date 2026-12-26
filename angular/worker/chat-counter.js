@@ -1,4 +1,6 @@
 // Counts the chat questions of one visitor. Cloudflare runs one counter (a Durable Object) for each visitor in the whole world, so the count is exact.
+import { hashOf } from './limit.js';
+
 const MOST = 12, WINDOW = 600000; // twelve questions in ten minutes
 
 export class ChatCounter {
@@ -23,7 +25,6 @@ export default { fetch: () => new Response(null, { status: 404 }) };
 /** The counters as one limit, for `within`. A counter gets a hash of the visitor, not the address. */
 export const exact = counters => ({
   limit: async ({ key }) => {
-    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)))].map(b => b.toString(16).padStart(2, '0')).join('');
-    return { success: (await counters.get(counters.idFromName(hash)).fetch('https://counter/')).ok };
+    return { success: (await counters.get(counters.idFromName(await hashOf(key))).fetch('https://counter/')).ok };
   },
 });
