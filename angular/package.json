@@ -4,7 +4,7 @@
   "scripts": {
     "start": "node tools/i18n.mjs && ng serve",
     "build": "node tools/i18n.mjs && ng build && node tools/finish.mjs",
-    "test": "node test/architecture.mjs && node test/i18n.mjs && ng test --watch=false && node test/worker.mjs && node test/agents.mjs && node test/chat-log.mjs",
+    "test": "node test/architecture.mjs && node test/i18n.mjs && node test/finish.mjs && ng test --watch=false && node test/worker.mjs && node test/worker-rules.mjs && node test/chat.mjs && node test/chat-log.mjs && node test/agents.mjs && node test/stage.mjs",
     "look": "node test/serve.mjs"
   },
   "private": true,
