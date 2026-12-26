@@ -148,9 +148,9 @@ function draw(t,_,w,h,d){
   // hold on the visitor's landmark, let it flow into Prague, and back. A pointer at the right edge calls Prague early
   const cy=still?0:Math.max(0,age/1000-9)%26,want=(cy>0&&cy<13)||(performance.now()-last<5000&&tu>.74)?1:0;k=still?want:clamp(k+Math.sign(want-k)*Math.min(Math.abs(want-k),dt/2600),0,1);if(!PG&&k>0)prague();read(k>.5?'CZ':CC);
   const half=Math.acos(clamp(-Math.tan(phi)*Math.tan(dec),-1,1))/TAU*1440,ds=((m-noon+2160)%1440)-720,day=Math.abs(ds)<half+25,f=day?(ds+half)/(2*half):((m-noon-half+2880)%1440)/(1440-2*half),yaw=still?-.32:Math.sin(T*.33)*.34-.1+(tu-.5)*.25*(performance.now()-last<4000?1:0)*.6+sc*.7;
-  lean+=(yaw-lean)*(still?1:.08);push*=.94;const vis=still?1:clamp((age-700)/2300,0,1),dr=still?1:ez((age-100)/2700);$('hud').style.opacity=clamp((age-2100)/700,0,1)*clamp(1.25-sc*1.6,0,1);if(dr>=1&&!lined)hand();
+  lean+=(yaw-lean)*(still?1:.08);push*=.94;const vis=still?1:clamp(age/1100,0,1),dr=still?1:ez(age/1300);$('hud').style.opacity=clamp((age-700)/400,0,1)*clamp(1.25-sc*1.6,0,1);if(dr>=1&&!lined)hand();
   const rb=ribbon(w,h,T),sun=dialAt(m);sunUp=noon-half;sunDn=noon+half;
-  dial.style.transform=`translate(${(sun[0]-24).toFixed(1)}px,${(sun[1]-24).toFixed(1)}px)`;dial.style.opacity=clamp((age-1700)/700,0,1)*clamp(1.25-sc*1.6,0,1);$('clk').style.transform=`translate(calc(-50% + ${(clamp(sun[0],54,w-58)-sun[0]).toFixed(1)}px),-42px)`;
+  dial.style.transform=`translate(${(sun[0]-24).toFixed(1)}px,${(sun[1]-24).toFixed(1)}px)`;dial.style.opacity=clamp((age-600)/400,0,1)*clamp(1.25-sc*1.6,0,1);$('clk').style.transform=`translate(calc(-50% + ${(clamp(sun[0],54,w-58)-sun[0]).toFixed(1)}px),-42px)`;
   if(!PG){flatView(w,h,d,a,rb,sun,day)}else{
     if(!still&&!soft&&t-lastT<400&&age>4000){late=late*.95+(t-lastT)*.05;if(late>58){soft=true;size(CW,CH,d)}}
     const bg=rgb(flatC(a)),off=()=>{for(let i=0;i<4;i++)gl.disableVertexAttribArray(i)},use=p=>{off();gl.useProgram(p.p);const n=p.u;n.C&&gl.uniform4f(n.C,O.x,O.y,O.s,0);n.R&&gl.uniform4f(n.R,Math.cos(lean),Math.sin(lean),.975,.222);n.V&&gl.uniform2f(n.V,w,h);n.M&&gl.uniform3f(n.M,pxl,pty,push);n.T&&gl.uniform1f(n.T,T%6283);n.z&&gl.uniform1f(n.z,Q);return n},bind=(b,l,z,o,s)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,z,gl.FLOAT,false,s*4,o*4)};
@@ -895,7 +895,10 @@ Reply with JSON only: {"reply":"..."}`,{modelTier:'default'});reply=String(out?.
   catch{err='No connection. Please try again.'}
   li.classList.remove('w');if(reply){talk.push({role:'assistant',content:reply});await type(li,reply)}else{li.className='e';li.textContent=err||'The assistant could not answer. Please use the contact form.';talk.pop()}
   X.track('Chat Answered',{ok:!!reply,seconds:Math.round((performance.now()-t0)/100)/10});busy=false;btn.disabled=false;inp.focus({preventScroll:true})};
-ask.onclick=open;$('tqX').onclick=close;box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+ask.onclick=open;
+// on a phone the button steps aside while something to tap or fill in is in the lowest fifth of the screen
+{const under=new Set(),io=new IntersectionObserver(es=>{for(const e of es)under[e.isIntersecting?'add':'delete'](e.target);ask.classList.toggle('aside',under.size>0)},{rootMargin:'-80% 0px 0px 0px'});for(const e of[document.querySelector('.clock'),$('tabO').parentElement,$('contact')])io.observe(e)}
+$('tqX').onclick=close;box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
 $('tqF').onsubmit=e=>{e.preventDefault();const v=inp.value;inp.value='';send(v)};sug.onclick=e=>{const b=e.target.closest('button');if(b)send(b.textContent,true)};
 }}
 })();

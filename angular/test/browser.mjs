@@ -98,6 +98,7 @@ export async function open(page, { settings = {}, calm = false, width = 1280, fe
       for (const e of elements) for (const o of observers) if (o instanceof Intersections && o.on.has(e)) o.f([{ target: e, isIntersecting: true, intersectionRatio: 1 }]);
       await run(50);
     },
+    hide(e) { for (const o of observers) if (o instanceof Intersections && o.on.has(e)) o.f([{ target: e, isIntersecting: false, intersectionRatio: 0 }]); },
     close: () => window.close(),
   };
 }
