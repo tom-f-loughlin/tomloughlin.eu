@@ -1,0 +1,21 @@
+{
+  "name": "tomloughlin-site",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "vars": {
+    "PASS_HOSTS": "tomloughlin.eu,www.tomloughlin.eu",
+    "MIXPANEL_TOKEN": "c174b41bee6af765f8e2d560a82b44ac",
+    "MIXPANEL_HOST": "https://api-eu.mixpanel.com"
+  },
+  "routes": [
+    { "pattern": "tomloughlin.eu/*", "zone_name": "tomloughlin.eu" },
+    { "pattern": "www.tomloughlin.eu/*", "zone_name": "tomloughlin.eu" }
+  ],
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true }
+}
