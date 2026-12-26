@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import type { CanMatchFn, ResolveFn } from '@angular/router';
 import { CONTENT, type Content } from '@content/content';
 import { DEFAULT_LANGUAGE, isLanguage, pathIn, type Language } from '@content/languages';
@@ -15,17 +15,13 @@ export interface Locale {
 /** Holds the locale of the current page. The router fills it before anything renders. */
 @Injectable({ providedIn: 'root' })
 export class LocaleStore {
-  private readonly state = signal<Locale | null>(null);
+  private read = (): Locale => { throw new Error('A page asked for its words before they were loaded. Its route needs resolve: { locale: loadLocale }.'); };
 
-  current(): Locale {
-    const locale = this.state();
-    if (!locale) throw new Error('A page asked for its words before they were loaded. Its route needs resolve: { locale: loadLocale }.');
-    return locale;
-  }
+  current(): Locale { return this.read(); }
 
   async load(language: Language): Promise<Locale> {
     const locale: Locale = { language, content: await CONTENT[language](), link: (path) => pathIn(language, path) };
-    this.state.set(locale);
+    this.read = () => locale;
     return locale;
   }
 }
