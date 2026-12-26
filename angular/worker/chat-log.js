@@ -2,6 +2,7 @@
 // Off until the Worker has a D1 database called DB. The private page is off until CHAT_KEY is set too.
 // Never saved: IP address, visitor id, browser details. Emails, phone numbers and profile links are hidden first.
 import { mixpanelHost, mixpanelToken } from './agent-visit.js';
+import { visitorOf, within } from './limit.js';
 
 export const DAYS = 30;
 const KEEP = DAYS * 86400000;
@@ -66,7 +67,6 @@ export async function save({ question, answer, asker }, env, now = Date.now()) {
 // ---- the private page: /questions ----
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const digest = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].join();
-const misses = new Map();
 const plain = (text, status, more = {}) => new Response(text, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...more } });
 
 async function signedIn(request, env) {
@@ -76,13 +76,10 @@ async function signedIn(request, env) {
 }
 
 export async function questions(request, env, now = Date.now()) {
-  if (!env.DB || String(env.CHAT_KEY || '').length < 16) return plain('Page not found.\n', 404);
-  const who = request.headers.get('cf-connecting-ip') || 'someone', bad = (misses.get(who) || []).filter(t => now - t < 600000);
-  if (bad.length >= 10) return plain('Too many tries. Wait ten minutes.\n', 429);
-  if (!await signedIn(request, env)) {
-    if (request.headers.get('authorization')) { if (misses.size > 5000) misses.clear(); misses.set(who, [...bad, now]); }
-    return plain('Sign in to read the questions.\n', 401, { 'WWW-Authenticate': 'Basic realm="Chat questions", charset="UTF-8"' });
-  }
+  if (!env.DB || !env.KEY_LIMIT || String(env.CHAT_KEY || '').length < 16) return plain('Page not found.\n', 404);
+  // every request with a key counts, also one with the right key, so an answer never tells a guesser more
+  if (request.headers.get('authorization') && !await within(env.KEY_LIMIT, visitorOf(request))) return plain('Too many tries. Wait a minute.\n', 429);
+  if (!await signedIn(request, env)) return plain('Sign in to read the questions.\n', 401, { 'WWW-Authenticate': 'Basic realm="Chat questions", charset="UTF-8"' });
   const url = new URL(request.url); await purge(env, now);
   if (request.method === 'POST') {
     if (request.headers.get('origin') !== url.origin) return plain('Not allowed.\n', 403);

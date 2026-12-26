@@ -1,6 +1,6 @@
 // Serves the finished pages, answers the chat and notes AI agent visits.
 import { handle, watch, mixpanelHost, mixpanelToken } from './agent-visit.js';
-import { chat } from './chat.js';
+import { chat, isOn } from './chat.js';
 import { purge, questions } from './chat-log.js';
 import { DEFAULT_LANGUAGE, isLanguage } from '../src/app/content/languages.ts';
 import { SITE } from '../src/app/content/site.ts';
@@ -19,7 +19,7 @@ export const tidy = path => path.replace(/^\/en(?=\/|$)/, '').replace(/\/index\.
 /** The page ships with empty settings. The real ones live in the Worker, so no file needs editing. */
 const settings = (html, env, nonce) => {
   const token = mixpanelToken(env);
-  html = html.replace("chatEndpoint:''", env.AI ? "chatEndpoint:'/api/chat'" : "chatEndpoint:''").replace('chatSaved:false', `chatSaved:${!!env.DB}`).replace("agentEndpoint:''", "agentEndpoint:'/api/agent-visit'").replaceAll('<script>', `<script nonce="${nonce}">`);
+  html = html.replace("chatEndpoint:''", isOn(env) ? "chatEndpoint:'/api/chat'" : "chatEndpoint:''").replace('chatSaved:false', `chatSaved:${!!env.DB}`).replace("agentEndpoint:''", "agentEndpoint:'/api/agent-visit'").replaceAll('<script>', `<script nonce="${nonce}">`);
   return token ? html.replace("mixpanelToken:''", `mixpanelToken:'${token}'`).replace("mixpanelHost:'https://api-eu.mixpanel.com'", `mixpanelHost:'${mixpanelHost(env)}'`) : html;
 };
 

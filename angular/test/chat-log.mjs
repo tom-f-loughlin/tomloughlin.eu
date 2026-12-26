@@ -2,13 +2,14 @@
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.js';
+import { limiter } from './limiter.mjs';
 import { askerOf, guess, hide, maySave, purge, questions, save } from '../worker/chat-log.js';
 const sql = new DatabaseSync(':memory:');
 const database = sql => ({ prepare(q) { let v = []; const me = { bind(...a) { v = a; return me; }, async run() { sql.prepare(q).run(...v); return {}; }, async all() { return { results: sql.prepare(q).all(...v) }; } }; return me; } }), DB = database(sql);
 const sent = []; globalThis.fetch = async (u, i) => { sent.push({ url: String(u), body: i?.body && JSON.parse(i.body) }); return { ok: true }; };
 const KEY = 'a-long-test-key-123456', page = "<script>const SITE={chatEndpoint:'',chatSaved:false}</script>";
 let sorted = 'hiring|yes', reply = 'Use the contact form.';
-const env = { DB, CHAT_KEY: KEY, PASS_HOSTS: 'tomloughlin.eu', MIXPANEL_TOKEN: 'abcdef0123456789abcdef0123456789', AI: { run: async (m, o) => { if (o.messages[0].content.startsWith('Sort')) return { response: sorted }; if (reply === null) throw new Error('5028: gone'); return { response: reply }; } }, ASSETS: { fetch: async r => new URL(r.url).pathname === '/' ? new Response(page) : new Response('facts') } };
+const env = { DB, CHAT_LIMIT: limiter(5), KEY_LIMIT: limiter(30), CHAT_KEY: KEY, PASS_HOSTS: 'tomloughlin.eu', MIXPANEL_TOKEN: 'abcdef0123456789abcdef0123456789', AI: { run: async (m, o) => { if (o.messages[0].content.startsWith('Sort')) return { response: sorted }; if (reply === null) throw new Error('5028: gone'); return { response: reply }; } }, ASSETS: { fetch: async r => new URL(r.url).pathname === '/' ? new Response(page) : new Response('facts') } };
 let jobs = [], ip = 1; const ctx = { waitUntil: p => jobs.push(p) }, site = 'https://tomloughlin.eu';
 const ask = async (q, { headers = {}, body = {}, e = env } = {}) => { const r = await worker.fetch(new Request(site + '/api/chat', { method: 'POST', headers: { 'cf-connecting-ip': '10.0.0.' + ip++, 'user-agent': 'Mozilla/5.0 Chrome/159', ...headers }, body: JSON.stringify({ messages: [{ role: 'user', content: q }], notice: true, ...body }) }), e, ctx); await Promise.all(jobs); jobs = []; return r; };
 const rows = () => { try { return sql.prepare('SELECT * FROM chat ORDER BY at, rowid').all(); } catch { return []; } };
@@ -39,7 +40,7 @@ assert.equal((await ask('still fine', { e: { ...env, DB: { prepare() { throw new
 // the private page
 await ask('<script>alert(1)</script>'); const n = rows().length;
 const read = (path = '/questions', { key = KEY, from = '9.9.9.9', ...init } = {}, e = env) => worker.fetch(new Request(site + path, { ...init, headers: { 'cf-connecting-ip': from, ...(key ? { authorization: 'Basic ' + btoa('tom:' + key) } : {}), ...init.headers } }), e, ctx);
-assert.equal((await read('/questions', {}, { ...env, CHAT_KEY: undefined })).status, 404); assert.equal((await read('/questions', { key: 'short' }, { ...env, CHAT_KEY: 'short' })).status, 404, 'a short key is refused');
+assert.equal((await read('/questions', {}, { ...env, CHAT_KEY: undefined })).status, 404); assert.equal((await read('/questions', {}, { ...env, KEY_LIMIT: undefined })).status, 404, 'no limit, no page'); assert.equal((await read('/questions', { key: 'short' }, { ...env, CHAT_KEY: 'short' })).status, 404, 'a short key is refused');
 let r = await read('/questions', { key: '' }); assert.equal(r.status, 401); assert.match(r.headers.get('www-authenticate'), /Basic/); assert.doesNotMatch(await r.text(), /hire/);
 assert.equal((await read('/questions', { key: 'wrong' })).status, 401);
 r = await read(); let t = await r.text(); assert.equal(r.status, 200); assert.match(t, /Can I hire Tom/); assert.doesNotMatch(t, /<script>|<b>hi/, 'visitor text cannot run'); assert.doesNotMatch(t, /<h3>mine|<h3>robot/); assert.match(r.headers.get('set-cookie'), /tester=1; Path=\/api\/chat/); assert.equal(r.headers.get('cache-control'), 'no-store'); assert.match(r.headers.get('x-robots-tag'), /noindex/);
@@ -48,7 +49,7 @@ t = await (await read('/questions?show=all')).text(); assert.match(t, /<h3>mine/
 const del = origin => read('/questions', { method: 'POST', headers: { origin, 'content-type': 'application/x-www-form-urlencoded' }, body: 'id=' + a.id });
 assert.equal((await del('https://evil.test')).status, 403); assert.equal(rows().length, n); assert.equal((await del(site)).status, 303); assert.equal(rows().length, n - 1);
 // guessing is slowed down
-for (let i = 0; i < 10; i++) await read('/questions', { key: 'guess' + i, from: '6.6.6.6' }); assert.equal((await read('/questions', { from: '6.6.6.6' })).status, 429);
+for (let i = 0; i < 30; i++) await read('/questions', { key: 'guess' + i, from: '6.6.6.6' }); assert.equal((await read('/questions', { from: '6.6.6.6' })).status, 429);
 // thirty days
 sql.prepare('UPDATE chat SET at = ? WHERE question = ?').run(Date.now() - 31 * 86400000, 'What are his rates?'); await worker.scheduled({}, env, ctx); assert.equal(rows().length, n - 2); assert.ok(!rows().some(x => x.question === 'What are his rates?')); await worker.scheduled({}, {}, ctx);
 
@@ -57,7 +58,7 @@ sql.prepare('UPDATE chat SET at = ? WHERE question = ?').run(Date.now() - 31 * 8
   const sql = new DatabaseSync(':memory:'), DB = database(sql), all = () => sql.prepare('SELECT * FROM chat ORDER BY at').all();
   const DAY = 86400000, now = Date.UTC(2026, 5, 15, 10, 0), asked = [];
   let sorted = { response: 'skills|yes' };
-  const env = { DB, CHAT_KEY: 'clé:with-a-colon-1', AI: { run: async (_, o) => { asked.push(o.messages[1].content); if (sorted instanceof Error) throw sorted; return sorted; } } };
+  const env = { DB, KEY_LIMIT: limiter(30), CHAT_KEY: 'clé:with-a-colon-1', AI: { run: async (_, o) => { asked.push(o.messages[1].content); if (sorted instanceof Error) throw sorted; return sorted; } } };
   const one = (question, at = now, more = {}) => save({ question, answer: 'Yes.', asker: 'visitor', ...more }, env, at);
 
   // private details are hidden before anything else sees them
@@ -92,10 +93,10 @@ sql.prepare('UPDATE chat SET at = ? WHERE question = ?').run(Date.now() - 31 * 8
   // the key
   await one('secret question');
   for (const user of [':', 'tom:', 'tom:wrong', 'tom:' + env.CHAT_KEY + 'x', 'Bearer ' + btoa('tom:' + env.CHAT_KEY), 'Basic %%%', 'Basic ']) { r = await page('/questions', { user, ip: '2.2.2.2' }); assert.equal(r.status, 401, user); assert.doesNotMatch(await r.text(), /secret/); }
-  for (let i = 0; i < 20; i++) assert.equal((await page('/questions', { user: null, ip: '3.3.3.3' })).status, 401, 'opening the page without a key is not a guess');
+  for (let i = 0; i < 40; i++) assert.equal((await page('/questions', { user: null, ip: '3.3.3.3' })).status, 401, 'opening the page without a key is not a guess');
   assert.equal((await page('/questions', { ip: '3.3.3.3' })).status, 200);
-  for (let i = 0; i < 10; i++) await page('/questions', { user: 'tom:no', ip: '4.4.4.4' });
-  assert.equal((await page('/questions', { ip: '4.4.4.4', at: now + 599999 })).status, 429); assert.equal((await page('/questions', { ip: '4.4.4.4', at: now + 600000 })).status, 200, 'ten minutes later the right key works again');
+  for (let i = 0; i < 30; i++) await page('/questions', { user: 'tom:no', ip: '4.4.4.4' });
+  assert.equal((await page('/questions', { ip: '4.4.4.4' })).status, 429, 'the right key does not help now'); env.KEY_LIMIT.next(); assert.equal((await page('/questions', { ip: '4.4.4.4' })).status, 200, 'a minute later it works again');
 
   // reading and deleting
   r = await page('/questions?show=<script>'); assert.match(r.headers.get('content-security-policy'), /default-src 'none'/); assert.match(await r.text(), /aria-current="page">Visitors \(1\)/);

@@ -1,6 +1,8 @@
 // Notes every AI agent and crawler that asks for a page.
-// Mixpanel gets every visit. Email gets one message per agent in six hours.
+// Mixpanel gets every visit. Email gets one message per agent in six hours from each copy of the Worker, so now and then one comes twice.
 // Settings (all optional): MIXPANEL_TOKEN, MIXPANEL_HOST, RESEND_API_KEY, NOTIFY_TO, NOTIFY_FROM.
+
+import { within } from './limit.js';
 
 const AGENTS = [
   // [text in the User-Agent, name, kind, send an email?]
@@ -63,9 +65,7 @@ export function watch(request, env, waitUntil = () => {}) {
   return agent;
 }
 
-// Anyone can call the hello address, so it has a small budget: 20 notes in ten minutes, then it stays polite but quiet.
-let budget = { from: 0, used: 0 };
-const allowed = (now = Date.now()) => { if (now - budget.from > 600000) budget = { from: now, used: 0 }; return ++budget.used <= 20; };
+// Anyone can call the hello address, so all callers share a small budget (HELLO_LIMIT in wrangler.jsonc). After that it stays polite but quiet.
 
 // GET  /api/agent-visit?agent=name   -> an agent says hello
 // POST /api/agent-visit?source=page  -> the page noticed an automated browser
@@ -73,6 +73,6 @@ export async function handle(request, env) {
   if (request.method !== 'GET' && request.method !== 'POST') return new Response('Not allowed\n', { status: 405, headers: { Allow: 'GET, POST' } });
   const url = new URL(request.url), known = findAgent(request.headers.get('user-agent') || '');
   const visit = url.searchParams.get('source') === 'page' ? { name: 'Automated browser', kind: 'page' } : { name: clean(url.searchParams.get('agent'), 60) || known?.name || 'Unnamed agent', kind: 'hello', said: Object.fromEntries(['for', 'task', 'role', 'range'].map(k => [k, clean(url.searchParams.get(k), 120)])) };
-  if (allowed()) await both({ ...visit, path: '/api/agent-visit' }, env);
+  if (await within(env.HELLO_LIMIT, 'everyone')) await both({ ...visit, path: '/api/agent-visit' }, env);
   return new Response('Thank you. Your visit was noted. Facts: /llms.txt\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 }

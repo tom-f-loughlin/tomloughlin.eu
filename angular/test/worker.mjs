@@ -10,7 +10,7 @@ const ASSETS = { fetch: async (r) => {
   if (!fs.existsSync(at)) return new Response(null, { status: 404 });
   return r.headers.get('if-none-match') === '"x"' ? new Response(null, { status: 304, headers: { etag: '"x"' } }) : new Response(fs.readFileSync(at), { headers: { etag: '"x"', 'content-type': TYPES[file.split('.').pop()] ?? 'application/octet-stream' } });
 } };
-const env = { ASSETS, AI: {}, MIXPANEL_TOKEN: '', PASS_HOSTS: 'tomloughlin.eu' }, ctx = { waitUntil() {} };
+const env = { ASSETS, AI: {}, CHAT_LIMIT: {}, MIXPANEL_TOKEN: '', PASS_HOSTS: 'tomloughlin.eu' }, ctx = { waitUntil() {} };
 const get = (path, host = 'tomloughlin.eu', init) => worker.fetch(new Request(`https://${host}${path}`, init), env, ctx);
 const LANGS = 'en cs de fr es it nl pl sk pt da ja'.split(' '), PAGES = ['/', '/case-studies/industrial-ui-contract', '/case-studies/offline-retail-sync', '/case-studies/reactive-healthcare-performance', '/writing/ai-needs-closed-worlds'];
 const at = (l, p) => l === 'en' ? p : `/${l}${p === '/' ? '' : p}`;

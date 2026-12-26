@@ -1,9 +1,10 @@
 // Run: node test/agents.mjs   It checks the agent code without sending anything.
 import { findAgent, notify, record, handle, watch } from '../worker/agent-visit.js';
 import assert from 'node:assert/strict';
+import { limiter } from './limiter.mjs';
 const sent = []; let ok = true; globalThis.fetch = async (url, init) => (sent.push({ url: String(url), body: JSON.parse(init.body) }), { ok });
 const mails = () => sent.filter(s => s.url.includes('resend')), events = () => sent.filter(s => s.url.includes('mixpanel'));
-const env = { RESEND_API_KEY: 'x', NOTIFY_TO: 'to', NOTIFY_FROM: 'from', MIXPANEL_TOKEN: 'abcdef0123456789abcdef0123456789' };
+const env = { HELLO_LIMIT: limiter(5), RESEND_API_KEY: 'x', NOTIFY_TO: 'to', NOTIFY_FROM: 'from', MIXPANEL_TOKEN: 'abcdef0123456789abcdef0123456789' };
 const visit = (ua, path = '/') => new Request('https://site.test' + path, { headers: { 'user-agent': ua } }); let p; const wait = x => (p = x);
 assert.equal(findAgent('Mozilla/5.0 Chrome/140 Safari/537.36'), null);
 watch(visit('compatible; Claude-User/1.0'), env, wait); await p; assert.equal(mails().length, 1); assert.equal(events().length, 1); assert.match(mails()[0].body.subject, /Claude/);
@@ -18,7 +19,7 @@ ok = false; assert.equal(await notify({ name: 'A', kind: 'search', path: '/' }, 
 assert.equal(await notify({ name: 'B', kind: 'search', path: '/' }, {}), 'not configured'); assert.equal(await record({ name: 'B', kind: 'search', path: '/' }, { MIXPANEL_TOKEN: "x';alert(1)//" }), 'not configured', 'a strange token is ignored');
 assert.equal(await record({ name: 'B', kind: 'search', path: '/' }, { ...env, MIXPANEL_HOST: 'https://evil.test' }), 'sent'); assert.match(sent.at(-1).url, /^https:\/\/api-eu\.mixpanel\.com/, 'only Mixpanel hosts are used');
 seenReset: { const n = mails().length; await notify({ name: 'R', kind: 'training', path: '/', said: { for: 'Acme', task: 'hiring', role: 'Architect', range: '' } }, env); assert.match(mails()[n].body.text, /Works for: Acme\nTask: hiring\nRole: Architect\n/); }
-const before = events().length; for (let i = 0; i < 40; i++) await handle(new Request('https://site.test/api/agent-visit?agent=flood' + i), env); assert.ok(events().length - before <= 20, 'a flood of hello calls is capped');
+env.HELLO_LIMIT.next(); const before = events().length; for (let i = 0; i < 40; i++) await handle(new Request('https://site.test/api/agent-visit?agent=flood' + i), env); assert.equal(events().length - before, 5, 'a flood of hello calls is capped');
 assert.equal((await handle(new Request('https://site.test/api/agent-visit', { method: 'DELETE' }), env)).status, 405);
 
 // each name wins over the shorter one inside it
@@ -38,11 +39,11 @@ watch(visit('bingbot', '/' + 'x'.repeat(500)), env, wait); await p; assert.equal
 // what an agent says about itself: Mixpanel hears only that it gave a reason, the words go in the email
 await record({ name: 'G', kind: 'hello', path: '/', said: { for: 'Acme', task: '', role: '', range: '90k' } }, env); const g = events().at(-1).body[0].properties;
 assert.deepEqual([g.gave_employer, g.gave_reason, g.is_recruiting], [true, false, true]); assert.doesNotMatch(JSON.stringify(g), /Acme|90k/);
-// a new budget after ten minutes, and always a polite answer
-const real = Date.now, later = real() + 600001, hello = (query, init) => handle(new Request('https://site.test/api/agent-visit' + query, init), env); Date.now = () => later;
+// a new budget after a minute, and always a polite answer
+env.HELLO_LIMIT.next(); const hello = (query, init) => handle(new Request('https://site.test/api/agent-visit' + query, init), env);
 let r = await hello('?agent=' + 'n'.repeat(200)); assert.equal(events().at(-1).body[0].properties.agent.length, 60); assert.equal(r.status, 200); assert.match(await r.text(), /llms\.txt/); assert.equal(r.headers.get('cache-control'), 'no-store');
 await hello('', { headers: { 'user-agent': 'GPTBot/1.0' } }); assert.equal(events().at(-1).body[0].properties.agent, 'OpenAI training'); await hello(''); assert.equal(events().at(-1).body[0].properties.agent, 'Unnamed agent');
 await hello('?source=page&agent=fake', { method: 'POST' }); assert.deepEqual([events().at(-1).body[0].properties.agent, events().at(-1).body[0].properties.kind], ['Automated browser', 'page']);
-for (let i = 0; i < 30; i++) r = await hello('?agent=x'); assert.equal(r.status, 200, 'still polite when the budget is used'); Date.now = real;
+for (let i = 0; i < 30; i++) r = await hello('?agent=x'); assert.equal(r.status, 200, 'still polite when the budget is used');
 assert.equal((await hello('', { method: 'HEAD' })).headers.get('allow'), 'GET, POST');
 console.log('All agent checks pass');

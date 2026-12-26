@@ -7,6 +7,12 @@
   "workers_dev": true,
   "preview_urls": false,
   "ai": { "binding": "AI" },
+  // requests a minute: chat questions and key tries for each visitor, hello notes for everyone together. The id must be unique in the account.
+  "ratelimits": [
+    { "name": "CHAT_LIMIT", "namespace_id": "7101", "simple": { "limit": 5, "period": 60 } },
+    { "name": "HELLO_LIMIT", "namespace_id": "7102", "simple": { "limit": 5, "period": 60 } },
+    { "name": "KEY_LIMIT", "namespace_id": "7103", "simple": { "limit": 30, "period": 60 } }
+  ],
   "env": {
     // `wrangler deploy --env live` replaces tomloughlin.eu.
     "live": {
@@ -18,6 +24,11 @@
         { "pattern": "www.tomloughlin.eu/*", "zone_name": "tomloughlin.eu" }
       ],
       "ai": { "binding": "AI" },
+      "ratelimits": [
+        { "name": "CHAT_LIMIT", "namespace_id": "7201", "simple": { "limit": 5, "period": 60 } },
+        { "name": "HELLO_LIMIT", "namespace_id": "7202", "simple": { "limit": 5, "period": 60 } },
+        { "name": "KEY_LIMIT", "namespace_id": "7203", "simple": { "limit": 30, "period": 60 } }
+      ],
       "triggers": { "crons": ["17 3 * * *"] },
       "observability": { "enabled": true }
     }
