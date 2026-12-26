@@ -94,6 +94,10 @@ describe('the hero', () => {
     expect(textIn(hero, '.tag')).toBe(`${text('home.hero.tagline.lead')} ${text('home.hero.tagline.emphasis')}`);
     expect(hrefsIn(hero, '#goWork')).toEqual(['#work']);
   });
+  it('explains the headline in English, and shows no English sentence in another language', async () => {
+    expect(textIn(await render(Hero), '.promise')).toMatch(/^Code is a craft\./);
+    expect(textsIn(await render(Hero, 'de'), '.promise')).toEqual([]);
+  });
   it('lets a keyboard and a screen reader change the time', async () => {
     const dial = one(await render(Hero), '[role=slider]');
     expect(nameFor(dial)).toMatch(/^Time in Prague/);
