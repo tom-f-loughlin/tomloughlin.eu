@@ -45,6 +45,10 @@ Every text is in `src/app/content/{language}.json`, one flat list of messages pe
     npm run build
     npm test
     npm run look      # after a build: http://127.0.0.1:8780
+    npm run storybook # every part by itself: http://localhost:6006
+    npm run build-storybook
+
+A story is a `.stories.ts` file beside its component. Its words come from the real content, and the toolbar changes the language. `.storybook/` holds the shared parts.
 
 `npx wrangler deploy` goes to a separate preview, not to tomloughlin.eu. Only `--env live` replaces the live site.
 

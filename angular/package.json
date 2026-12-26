@@ -5,7 +5,9 @@
     "start": "node tools/i18n.mjs && ng serve",
     "build": "node tools/i18n.mjs && ng build && node tools/finish.mjs",
     "test": "node test/architecture.mjs && node test/i18n.mjs && node test/finish.mjs && ng test --watch=false && node test/worker.mjs && node test/worker-rules.mjs && node test/chat.mjs && node test/chat-log.mjs && node test/agents.mjs && node test/stage.mjs",
-    "look": "node test/serve.mjs"
+    "look": "node test/serve.mjs",
+    "storybook": "node tools/i18n.mjs && storybook dev -p 6006",
+    "build-storybook": "node tools/i18n.mjs && storybook build"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -25,10 +27,14 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/angular-vite": "^11.1.0",
     "@types/node": "^22.12.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "intl-messageformat": "^13.0.0",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
+    "storybook": "^11.1.0",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
   },

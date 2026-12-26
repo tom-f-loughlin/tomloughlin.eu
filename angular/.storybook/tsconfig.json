@@ -1,0 +1,9 @@
+/* The stories and their settings. The site itself is built with tsconfig.app.json. */
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"]
+  },
+  "references": [],
+  "include": ["./*.ts", "../src/**/*.stories.ts", "../src/**/*.d.ts"]
+}
