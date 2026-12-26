@@ -1,8 +1,9 @@
 #!/bin/bash
 # Puts this version on tomloughlin.eu. Nothing goes live before you type "live".
+# Only a person deploys, and only what is on master on GitHub.
 #
 #   ./live.sh          test, ask, deploy, check
-#   ./live.sh --check  test only, deploy nothing
+#   ./live.sh --check  test only, deploy nothing. Works on any branch
 #   ./live.sh --undo   bring back the version that was live before
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -20,6 +21,14 @@ if [ "${1:-}" = --undo ]; then
   say "Bringing back version $(cat "$BEFORE")"
   wrangler rollback "$(cat "$BEFORE")" --name "$NAME" --message "Undo the Angular site"
   exit
+fi
+
+if [ "${1:-}" != --check ]; then
+  [ -t 0 ] || stop "only a person at a keyboard can deploy. To test: ./live.sh --check"
+  branch=$(git branch --show-current)
+  [ "$branch" = master ] || stop "this is ${branch:-not a branch}, and only master goes live. Run: git switch master"
+  git fetch --quiet origin master || stop "GitHub did not answer, so nobody can tell if this copy is up to date."
+  [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ] || stop "this copy of master is not the one on GitHub. Run: git pull. If you have commits of your own, put them in a pull request first."
 fi
 
 say "1. Build and test (about a minute)"

@@ -50,7 +50,7 @@ Every text is in `src/app/content/{language}.json`, one flat list of messages pe
 
 A story is a `.stories.ts` file beside its component. Its words come from the real content, and the toolbar changes the language. `.storybook/` holds the shared parts.
 
-`npx wrangler deploy` goes to a separate preview, not to tomloughlin.eu. `./live.sh` tests, asks, replaces the live site and checks it. `./live.sh --undo` brings the version before it back.
+`npx wrangler deploy` goes to a separate preview, not to tomloughlin.eu. `./live.sh` tests, asks, replaces the live site and checks it. It only runs for a person at a keyboard, on a `master` that matches GitHub. `./live.sh --undo` brings the version before it back.
 
 ## Known gaps
 
