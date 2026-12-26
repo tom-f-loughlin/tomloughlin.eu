@@ -23,7 +23,8 @@ const settings = (html, env, nonce) => {
   return token ? html.replace("mixpanelToken:''", `mixpanelToken:'${token}'`).replace("mixpanelHost:'https://api-eu.mixpanel.com'", `mixpanelHost:'${mixpanelHost(env)}'`) : html;
 };
 
-const cacheFor = path => /\.woff2$/.test(path) ? 'public, max-age=31536000, immutable' : 'public, max-age=600, stale-while-revalidate=86400';
+// Fonts never change, and tools/finish.mjs names each script after its content.
+const cacheFor = path => /\.woff2$|-[0-9a-f]{10}\.js$/.test(path) ? 'public, max-age=31536000, immutable' : 'public, max-age=600, stale-while-revalidate=86400';
 
 export default {
   // once a day: delete chat questions older than 30 days, even if nobody visits
