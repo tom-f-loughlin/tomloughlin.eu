@@ -46,3 +46,5 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+# noted by live.sh, for --undo
+/.live-before

@@ -2,7 +2,7 @@
 // Off until the Worker has a D1 database called DB. The private page is off until CHAT_KEY is set too.
 // Never saved: IP address, visitor id, browser details. Emails, phone numbers and profile links are hidden first.
 import { mixpanelHost, mixpanelToken } from './agent-visit.js';
-import { visitorOf, within } from './limit.js';
+import { hashOf, visitorOf, within } from './limit.js';
 
 export const DAYS = 30;
 const KEEP = DAYS * 86400000;
@@ -66,13 +66,12 @@ export async function save({ question, answer, asker }, env, now = Date.now()) {
 
 // ---- the private page: /questions ----
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const digest = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].join();
 const plain = (text, status, more = {}) => new Response(text, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...more } });
 
 async function signedIn(request, env) {
   const [kind, code] = (request.headers.get('authorization') || '').split(' '); if (kind !== 'Basic' || !code) return false;
   let text; try { text = new TextDecoder().decode(Uint8Array.from(atob(code), c => c.charCodeAt(0))); } catch { return false; }
-  return await digest(text.slice(text.indexOf(':') + 1)) === await digest(env.CHAT_KEY);
+  return await hashOf(text.slice(text.indexOf(':') + 1)) === await hashOf(env.CHAT_KEY);
 }
 
 export async function questions(request, env, now = Date.now()) {

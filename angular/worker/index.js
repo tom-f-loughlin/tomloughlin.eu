@@ -17,6 +17,12 @@ const APIS = { '/api/chat': chat, '/api/agent-visit': (request, env) => handle(r
 /** One address for every page: no www, no index.html, no .html, no /en, no slash at the end. */
 export const tidy = path => path.replace(/^\/en(?=\/|$)/, '').replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/(.)\/+$/, '$1') || '/';
 
+/**
+ * The site before this one sent /writing/x to /writing/x/ for good, and browsers remember that. Sending them back would go round in circles,
+ * so these pages answer with the slash too. Their canonical link names the address without it.
+ */
+const wasMoved = pathname => /^\/(?:case-studies|writing)\/[^/]+\/$/.test(pathname);
+
 /** The page ships with empty settings. The real ones live in the Worker, so no file needs editing. */
 const settings = (html, env, nonce) => {
   const token = mixpanelToken(env);
@@ -39,7 +45,7 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return send('Not allowed\n', 405, { Allow: 'GET, HEAD' });
 
     const path = /^\/{2,}/.test(pathname) ? '/404' : tidy(pathname), www = url.hostname === 'www.tomloughlin.eu';
-    if (www || (path !== pathname && path !== '/404')) return send(null, 301, { Location: (www ? SITE.origin : url.origin) + path + url.search });
+    if (www || (path !== pathname && path !== '/404' && !wasMoved(pathname))) return send(null, 301, { 'Cache-Control': 'no-cache', Location: (www ? SITE.origin : url.origin) + path + url.search });
     if (OLD_FILES.has(path)) return (env.PASS_HOSTS || '').split(',').includes(url.hostname) ? fetch(request) : send('Not found\n', 404, { 'Content-Type': 'text/plain; charset=utf-8' });
 
     const isPage = !/\.[a-z0-9]+$/i.test(path);

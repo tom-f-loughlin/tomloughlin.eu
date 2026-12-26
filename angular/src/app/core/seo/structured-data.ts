@@ -7,7 +7,7 @@ export type JsonLd = Readonly<Record<string, unknown>>;
 export const PERSON_ID = { '@id': `${SITE.origin}/#tom` } as const;
 export const SITE_ID = { '@id': `${SITE.origin}/#site` } as const;
 /** The name is repeated here because search engines read it from the page itself. */
-const AUTHOR = { '@type': 'Person', ...PERSON_ID, name: SITE.name, url: `${SITE.origin}/` } as const;
+export const AUTHOR = { '@type': 'Person', ...PERSON_ID, name: SITE.name, url: `${SITE.origin}/` } as const;
 
 interface ReadingText { readonly url: string; readonly title: string; readonly summary: string; readonly tags: readonly string[] }
 /** A case study is an 'Article' without a date. The article is a 'BlogPosting' and has one. */

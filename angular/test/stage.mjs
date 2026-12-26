@@ -7,7 +7,7 @@ import { open } from './browser.mjs';
 
 process.env.TZ = 'Europe/Prague';
 const source = fs.readFileSync(new URL('../public/stage.js', import.meta.url), 'utf8');
-const files = async (url) => (fs.existsSync(OUT + url) ? new Response(fs.readFileSync(OUT + url)) : new Response(null, { status: 404 }));
+const files = async (address) => { const file = OUT + address.split('?')[0]; return fs.existsSync(file) ? new Response(fs.readFileSync(file)) : new Response(null, { status: 404 }); };
 const text = (e) => e.textContent.replace(/\s+/g, ' ').trim();
 const clean = (p, where) => { assert.deepEqual(p.errors.map((e) => e.stack ?? e), [], `${where}: script errors`); assert.deepEqual([...p.missing], [], `${where}: stage.js looked for elements that are not there`); };
 const type = (p, id, value, event = 'input') => { p.$(id).value = value; p.$(id).dispatchEvent(new p.window.Event(event, { bubbles: true })); };
@@ -49,15 +49,18 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   p.close();
 }
 
-// the lists that stage.js fills
+// the lists that stage.js moves
 {
   const p = await open('/');
   assert.equal(text(p.$('hi')), 'Hello, Czechia');
   assert.equal(text(p.$('clk')), 'Prague 12:00');
   await p.run(3000);
   const jobs = p.$$('#roles .job');
-  assert.deepEqual(jobs.map((j) => text(j.querySelector('b'))), ['Workday', 'Hysch', 'Bühler Group', 'Casenet', 'Kingfisher', 'Jumpshot']);
+  assert.deepEqual(jobs.map((j) => text(j.querySelector('b'))), ['Workday', 'Hysch', 'Bühler Group', 'Casenet', 'Jumpshot', 'Kingfisher']);
   for (const j of jobs) assert.ok(j.querySelectorAll('.jb li').length && /^Skills used: \w/.test(text(j.querySelector('.tg'))), `${text(j)}: no details`);
+  const roleLinks = p.$$('#sol [data-go^=r]');
+  assert.equal(roleLinks.length, 3);
+  for (const a of roleLinks) assert.ok(text(a).includes(text(p.$(a.getAttribute('data-go')).querySelector('b'))), `${text(a)}: opens another job`);
   const shown = () => p.$$('#roles .open').map((j) => text(j.querySelector('b')));
   assert.deepEqual(shown(), ['Workday']);
   p.$('r3').click();
@@ -78,7 +81,7 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   p.$('qF').click();
   await p.run(1000);
   assert.match(text(p.$('qM')), /^“I had the pleasure .+ him\.”$/);
-  assert.ok(p.document.querySelector('#qM mark'), 'the highlight is marked in the full text');
+  assert.ok(p.document.querySelector('#qM strong'), 'the highlight is marked in the full text');
 
   // the page checks itself, breaks a rule and heals
   p.$('run').click();
@@ -175,17 +178,27 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   p.close();
 }
 
+// visit counts: opened case studies and articles, and the language after the back button
+{
+  const p = await open('/de', { fetch: files }), said = (event) => p.window.siteEvents().filter((e) => e.event === event).map((e) => e.properties);
+  await p.run(3000);
+  p.trusted(p.document.querySelector('#case1 a'));
+  p.trusted(p.document.querySelector('#writing a'));
+  assert.deepEqual([said('Case Study Read')[0]?.destination, said('Article Opened')[0]?.destination, said('Article Opened')[0]?.language], ['tomloughlin.eu/de/case-studies/offline-retail-sync', 'tomloughlin.eu/de/writing/ai-needs-closed-worlds', 'de']);
+  p.$('lg').value = 'fr'; p.window.dispatchEvent(new p.window.Event('pageshow'));
+  assert.equal(p.$('lg').value, 'de');
+  clean(p, 'visit counts');
+  p.close();
+}
+
 // German: every text of stage.js that the language files have is translated, also later
 {
   const german = JSON.parse(fs.readFileSync(`${OUT}/i18n/home-de.json`, 'utf8'));
   const p = await open('/de', { fetch: files });
   await p.run(3000);
-  assert.deepEqual(p.requests.map((r) => r.url), ['/i18n/home-de.json']);
+  assert.equal(p.requests.length, 1); assert.match(p.requests[0].url, /^\/i18n\/home-de\.json\?v=[0-9a-f]{10}$/);
   assert.equal(p.document.documentElement.lang, 'de');
-  const used = german.named['home.career.skill.used'], today = german.named['home.career.today'];
-  assert.ok(used !== 'Skills used' && today !== 'now');
-  assert.ok(p.$$('#roles .tg').every((e) => text(e).startsWith(`${used}: `)));
-  assert.equal(text(p.document.querySelector('#roles time')), `2022–${today}`);
+  assert.equal(text(p.document.querySelector('#roles time')), '2022–heute');
   p.$$('#sk button')[0].click();
   await p.run(50);
   assert.equal(text(p.$('skT')), 'Angular: Bühler Group, Casenet und Kingfisher');
@@ -195,15 +208,52 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   assert.equal(text(p.$('d20t')), german.text['Roll me'], 'a text written later is translated too');
   const w = p.document.createTreeWalker(p.document.body, 4), english = [];
   // the same parts that stage.js leaves in English
-  while (w.nextNode()) { const t = text(w.currentNode), to = german.text[t]; if (to && to !== t && !w.currentNode.parentElement.closest('script,style,code,pre,#copy0,#tqL,#agents,#log,#rink,#qM,#qBy')) english.push(t); }
+  while (w.nextNode()) { const t = text(w.currentNode), to = german.text[t]; if (to && to !== t && !w.currentNode.parentElement.closest('script,style,code,pre,#copy0,#agents')) english.push(t); }
   assert.deepEqual(english, [], 'still English on the German page');
   clean(p, 'German');
   p.close();
   const offline = await open('/de');
   await offline.run(3000);
-  assert.match(text(offline.document.querySelector('#roles .tg')), /^Skills used: /, 'without the words it stays English, and works');
+  assert.equal(text(offline.document.querySelector('#roles time')), '2022–heute', 'what is on the page stays German without the words, and works');
   clean(offline, 'German without its words');
   offline.close();
+}
+
+// nothing on the German page is English, whatever the visitor opens. Names stay as they are
+{
+  const messages = (language) => Object.values(JSON.parse(fs.readFileSync(new URL(`../src/app/content/${language}.json`, import.meta.url), 'utf8')));
+  const english = new Set(messages('en').filter((t) => !/[{<]/.test(t))), translated = new Set(messages('de'));
+  // words that a German text does not have
+  const ENGLISH = /\b(the|and|you|your|of|with|this|that|is|are|to|from|saved|missed|shot|found|back|try|page|not|for|it|my|one)\b/i;
+  const p = await open('/de', { settings: { chatEndpoint: '/api/chat' }, calm: true, fetch: async (address) => (address.startsWith('/api/chat') ? Response.json({ error: 'no' }, { status: 429 }) : files(address)) });
+  await p.run(3000);
+  const left = (where) => {
+    const found = [], look = (raw, e) => {
+      const t = raw.replace(/\s+/g, ' ').trim();
+      if (!t || translated.has(t) || e.closest('script,style,code,pre,#copy0,#agents,#lg,#xr,#tqL .u')) return;
+      if (english.has(t) || ENGLISH.test(t.replace(/Dublin Institute of Technology|Business and Computing/g, ''))) found.push(t);
+    };
+    const w = p.document.createTreeWalker(p.document.body, 4); while (w.nextNode()) look(w.currentNode.data, w.currentNode.parentElement);
+    for (const name of ['aria-label', 'aria-valuetext', 'placeholder', 'alt', 'title']) for (const e of p.$$(`body [${name}]`)) look(e.getAttribute(name), e);
+    assert.deepEqual(found, [], `still English on the German page: ${where}`);
+  };
+  left('at first');
+  for (const id of ['rxB', 'dotsB', 'storesB']) p.$(id).click();
+  await p.run(50); assert.equal(text(p.$('rxB')), 'Einen Store einführen'); left('case studies');
+  p.$$('#rows button')[0].click(); await p.run(20); assert.equal(text(p.$('res')), 'LINE_4 ist weg. Schlagen Sie sie jetzt vor.');
+  p.$$('#ask button')[0].click(); await p.run(20); assert.match(text(p.$('res')), /Keine Zeile, also läuft nichts\.$/); left('the registry');
+  p.$('run').click(); await p.run(3000); assert.equal(text(p.$('chkT')), '8 von 8 bestanden.', text(p.$('chkL'))); left('the self-check');
+  p.$('brk').click(); await p.run(8000); assert.match(text(p.$('chkT')), /^In .+ Sekunden repariert/); left('a broken rule');
+  p.$('tqB').click(); await p.run(50); assert.match(text(p.$('tqL')), /^Hallo\. Fragen Sie mich/);
+  p.$('tqI').value = 'Close'; submit(p, 'tqF'); await p.run(100);
+  assert.match(text(p.$('tqL').lastChild), /^Das sind viele Fragen/); assert.equal(text(p.$$('#tqL .u')[0]), 'Close', 'the words of the visitor are never translated'); left('the chat');
+  const search = async (words) => { p.$('find').click(); p.$('pq').value = words; p.$('pq').oninput({ target: p.$('pq') }); await p.run(20); left(`search for ${words}`); return text(p.$('pl')); };
+  for (const [asked, answer] of [['verfügbar', 'Ist Tom verfügbar?'], ['Einzelhandel', 'Einzelhandel, 300+ Filialen'], ['available', 'Ist Tom verfügbar?'], ['zzzz', 'Keine Treffer']]) assert.ok((await search(asked)).includes(answer), `search for ${asked}: ${text(p.$('pl'))}`);
+  for (const what of ['log', 'brief', 'xray', 'hockey']) { p.$$(`[data-do=${what}]`)[0].click(); await p.run(60); left(what); }
+  assert.match(text(p.$('iceT')), /^Schuss 1 von 5/);
+  p.$('d20').click(); await p.run(1700); left('the die');
+  clean(p, 'German, everything opened');
+  p.close();
 }
 
 // the chat
@@ -220,7 +270,7 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   assert.equal(await ask('markup?'), '<img src=x onerror=alert(1)>');
   assert.equal(p.$$('#tqL img').length, 0, 'an answer is text, never HTML');
   answer = async () => Response.json({ error: 'Too many.' }, { status: 429 });
-  assert.equal(await ask('again?'), 'Too many.');
+  assert.match(await ask('again?'), /^That is a lot of questions\. .+ ten minutes/, 'the page has its own words for the limit, so they can be translated');
   answer = async () => { throw new Error('offline'); };
   assert.match(await ask('hello?'), /^No connection/);
   const sent = p.requests.length;

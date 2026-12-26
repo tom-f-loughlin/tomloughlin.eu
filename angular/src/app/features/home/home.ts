@@ -1,7 +1,7 @@
 import type { NoView, Page } from '@core/page/page';
 import type { Locale } from '@core/i18n/locale';
 import { LISTED } from '@core/seo/seo';
-import { type JsonLd, PERSON_ID, SITE_ID } from '@core/seo/structured-data';
+import { AUTHOR, type JsonLd, PERSON_ID, SITE_ID } from '@core/seo/structured-data';
 import { DEFAULT_LANGUAGE } from '@content/languages';
 import { SERVICES } from '@content/portfolio';
 import { SITE } from '@content/site';
@@ -12,13 +12,15 @@ export const homePage = (locale: Locale): Page<NoView> => {
   return { found: true, view: {}, seo: { ...LISTED, title, description, path: '/', language: locale.language, type: 'profile', data: profile(locale, title, description) } };
 };
 
+const GAME = 'Five shots. Save three. A small 3D field hockey game in your browser.';
 /** The home page with the game open. It has its own title and picture for people who share it. */
 export const hockeyPage = ({ language }: Locale): Page<NoView> => ({
   found: true,
   view: {},
   seo: {
-    ...LISTED, title: 'You’re in goal: field hockey by Tom Loughlin', description: 'Five shots. Save three. A small 3D field hockey game in your browser.', path: '/hockey', language, translated: false,
+    ...LISTED, title: 'You’re in goal: field hockey by Tom Loughlin', description: GAME, path: '/hockey', language, translated: false,
     image: { path: '/models/share.jpg', width: 1200, height: 600, alt: 'A field hockey player runs at the goal, seen by the goalkeeper' },
+    data: [{ '@type': 'VideoGame', name: 'You’re in goal', description: GAME, url: `${SITE.origin}/hockey`, image: `${SITE.origin}/models/share.jpg`, genre: 'Sports', gamePlatform: 'Web browser', playMode: 'SinglePlayer', isAccessibleForFree: true, inLanguage: language, author: AUTHOR, isPartOf: SITE_ID }],
   },
 });
 

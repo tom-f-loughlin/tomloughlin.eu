@@ -1,4 +1,4 @@
-import type { Locale } from '@core/i18n/locale';
+import { dateIn, type Locale } from '@core/i18n/locale';
 import type { Part } from '@core/i18n/message';
 import { NO_PAGE, type PageOf } from '@core/page/page';
 import { LISTED } from '@core/seo/seo';
@@ -36,6 +36,3 @@ const FILL: { readonly [Kind in BlockKind]: (block: SourceBlock<Kind>, locale: L
   table: ({ head, rows }, { text, parts }) => ({ kind: 'table', head: head.map((key) => text(key)), rows: rows.map(({ name, cells }) => ({ name: text(name), cells: cells.map(parts) })) }),
 };
 const fill = <Kind extends BlockKind>(block: SourceBlock<Kind>, locale: Locale): ArticleBlock<Kind> => FILL[block.kind](block, locale);
-
-const dateIn = (language: Language, day: string): string =>
-  new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(day));

@@ -1,2 +1,18 @@
 User-agent: *
 Allow: /
+
+# AI search, and assistants that fetch a page for a person
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+
+# Crawlers that collect training data. Change these on their own to stop training and keep search.
+User-agent: GPTBot
+User-agent: ClaudeBot
+Allow: /
+
+Sitemap: https://tomloughlin.eu/sitemap.xml

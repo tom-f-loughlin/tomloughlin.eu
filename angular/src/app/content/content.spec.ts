@@ -52,4 +52,11 @@ it('gives every case study and article an address of its own', () => {
   expect(new Set(slugs).size).toBe(slugs.length);
   for (const slug of slugs) expect(slug).toMatch(/^[a-z]+(-[a-z]+)*$/);
 });
-it('quotes only words the person said', () => { for (const { highlight, full } of QUOTES) expect(full).toContain(highlight); });
+it('quotes only words the person said', async () => {
+  const en = await CONTENT.en(), plain = (message: string) => message.replace(/<\/?strong>|[“”.]/g, '').toLowerCase();
+  for (const { short, full } of QUOTES) expect(plain(en[full])).toContain(plain(en[short]));
+});
+it.each(TRANSLATIONS)('translates every recommendation into %s', async (language) => {
+  const en = await CONTENT.en(), here = await CONTENT[language]();
+  for (const { short, full } of QUOTES) { expect(here[full]).toMatch(/<strong>.{12,}<\/strong>/); expect(here[short]).not.toBe(en[short]); expect(here[full]).not.toBe(en[full]); }
+});

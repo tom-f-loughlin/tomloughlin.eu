@@ -1,6 +1,9 @@
 // Soft limits, set under "ratelimits" in wrangler.jsonc. Cloudflare counts each machine on its own first, so someone who opens
 // new connections gets more than the number says. For an exact count, see chat-counter.js.
 
+/** A text as a hash, to compare or name something without keeping it. */
+export const hashOf = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+
 /** Who is asking: an IPv4 address, or the first half of an IPv6 one. One home or server owns that whole half, so changing the rest does not help. */
 export const visitorOf = request => {
   const ip = request.headers.get('cf-connecting-ip') || 'someone';
