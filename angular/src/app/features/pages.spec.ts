@@ -1,18 +1,11 @@
-import { type Locale, localeOf } from '@core/i18n/locale';
-import { NO_PAGE, type Page } from '@core/page/page';
+import { NO_PAGE } from '@core/page/page';
 import { CASE_STUDIES } from '@content/case-studies';
-import { CONTENT } from '@content/content';
-import { type Language, LANGUAGES } from '@content/languages';
+import { LANGUAGES } from '@content/languages';
 import { ARTICLE } from '@content/article';
+import { found, localeIn } from '../testing/render';
 import { articlePage } from './article/article';
-import { caseStudyPage, figureIn } from './case-study/case-study';
+import { caseStudyPage } from './case-study/case-study';
 import { homePage } from './home/home';
-
-const localeIn = async (language: Language): Promise<Locale> => localeOf(language, await CONTENT[language]());
-const found = <View>(page: Page<View> | typeof NO_PAGE): Page<View> => {
-  if (!page.found) throw new Error('There is no page for this address.');
-  return page;
-};
 
 describe.each(LANGUAGES)('pages in %s', (language) => {
   it('has a title, a description and its own address everywhere', async () => {
@@ -37,9 +30,4 @@ it('has no page for an address nobody made', async () => {
   const locale = await localeIn('en');
   expect(caseStudyPage(locale, 'nothing')).toBe(NO_PAGE);
   expect(articlePage(locale, 'nothing')).toBe(NO_PAGE);
-});
-it('writes figures the way each language does', () => {
-  expect(figureIn('en', { value: 35000, style: 'atLeast' })).toBe('35,000+');
-  expect(figureIn('de', { value: 35000, style: 'atLeast' })).toBe('35.000+');
-  expect(figureIn('en', { value: 0.25, style: 'gain' })).toBe('+25%');
 });

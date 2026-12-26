@@ -1,6 +1,9 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 import { ARGUMENTS, CONTENT } from './content';
-import { LANGUAGES, pathIn, isLanguage } from './languages';
+import { ARTICLE } from './article';
+import { CASE_STUDIES } from './case-studies';
+import { LANGUAGES, nameOf, pathIn, isLanguage, TRANSLATIONS } from './languages';
+import { QUOTES } from './portfolio';
 
 type Ast = ReturnType<IntlMessageFormat['getAst']>;
 const LITERAL = 0, TAG = 8;
@@ -14,7 +17,14 @@ describe('languages', () => {
     expect(pathIn('de', '/')).toBe('/de');
     expect(pathIn('de', '/writing/x')).toBe('/de/writing/x');
   });
-  it('knows only real languages', () => { expect(isLanguage('ja')).toBe(true); expect(isLanguage('xx')).toBe(false); });
+  it('knows only real languages', () => {
+    expect(LANGUAGES.every(isLanguage)).toBe(true);
+    for (const other of ['xx', 'EN', 'de ', '', undefined, 0]) expect(isLanguage(other)).toBe(false);
+  });
+  it('translates into every language but English', () => { expect(['en', ...TRANSLATIONS]).toEqual([...LANGUAGES]); });
+  it('names each language in its own words, with a capital letter', () => {
+    expect(LANGUAGES.map(nameOf)).toEqual(['English', 'Čeština', 'Deutsch', 'Français', 'Español', 'Italiano', 'Nederlands', 'Polski', 'Slovenčina', 'Português', 'Dansk', '日本語']);
+  });
 });
 
 describe.each(LANGUAGES)('messages in %s', (language) => {
@@ -37,3 +47,9 @@ it('tells the compiler about every gap', async () => {
   const gaps = Object.entries(await CONTENT.en()).map(([key, message]) => [key, marksOf(message).filter((mark) => !mark.startsWith('<'))] as const).filter(([, names]) => names.length);
   expect(Object.fromEntries(gaps)).toEqual(Object.fromEntries(Object.entries(ARGUMENTS).map(([key, names]) => [key, [...names].sort()])));
 });
+it('gives every case study and article an address of its own', () => {
+  const slugs = [...CASE_STUDIES.map(({ slug }) => slug), ARTICLE.slug];
+  expect(new Set(slugs).size).toBe(slugs.length);
+  for (const slug of slugs) expect(slug).toMatch(/^[a-z]+(-[a-z]+)*$/);
+});
+it('quotes only words the person said', () => { for (const { highlight, full } of QUOTES) expect(full).toContain(highlight); });
