@@ -6,6 +6,9 @@
 /out-tsc
 /bazel-out
 
+# Written by tools/i18n.mjs
+/public/i18n
+
 # Node
 /node_modules
 npm-debug.log
