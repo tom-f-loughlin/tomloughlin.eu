@@ -22,6 +22,12 @@ export const caseStudyPage: PageOf<CaseStudyView> = (locale: Locale, slug) => {
   };
 };
 
+type Figure = CaseStudy['figure'];
+/** One way of writing for each style of figure. */
+const WRITE: Readonly<Record<Figure['style'], (language: Language, value: number) => string>> = {
+  atLeast: (language, value) => `${new Intl.NumberFormat(language).format(value)}+`,
+  gain: (language, value) => `+${new Intl.NumberFormat(language, { style: 'percent' }).format(value)}`,
+};
+
 /** 35000 is '35,000+' in English and '35.000+' in German. 0.25 is '+25%' and '+25 %'. */
-export const figureIn = (language: Language, { value, style }: CaseStudy['figure']): string =>
-  style === 'gain' ? `+${new Intl.NumberFormat(language, { style: 'percent' }).format(value)}` : `${new Intl.NumberFormat(language).format(value)}+`;
+export const figureIn = (language: Language, { value, style }: Figure): string => WRITE[style](language, value);

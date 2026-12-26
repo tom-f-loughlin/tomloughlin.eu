@@ -1,46 +1,46 @@
 import type { Locale } from '@core/i18n/locale';
 import type { PageOf } from '@core/page/page';
 import { readingData } from '@core/seo/structured-data';
-import { ARTICLE, type Block, type Slot } from '@content/article';
+import { ARTICLE, type Block, type BlockKind, type Line } from '@content/article';
 import type { Language } from '@content/languages';
 import { SITE } from '@content/site';
 import type { Reading } from '@shared/reading/reading-layout';
 
-export interface Line { readonly text: string; readonly slots?: readonly Slot[] }
 /** A block of the article with its words filled in, ready to show. */
-export type ArticleBlock =
-  | (Line & { readonly kind: 'paragraph' | 'heading' | 'quote' })
-  | { readonly kind: 'list'; readonly items: readonly Line[] }
-  | { readonly kind: 'table'; readonly head: readonly string[]; readonly rows: readonly (readonly Line[])[] }
-  | Extract<Block, { kind: 'code' }>;
+export type ArticleBlock = Block<string>;
 export interface ArticleView { readonly reading: Reading; readonly publishedLabel: string; readonly published: string; readonly date: string; readonly blocks: readonly ArticleBlock[] }
 
 export const articlePage: PageOf<ArticleView> = (locale: Locale, slug) => {
   if (slug !== ARTICLE.slug) return undefined;
   const { language, link, content: { ui, article } } = locale, { published } = ARTICLE, path = `/writing/${ARTICLE.slug}` as const;
-  const { title, summary, tags } = article;
+  const { title, summary, tags } = article, words = wordsIn(article.texts);
   return {
     view: {
-      publishedLabel: ui.published, published, date: dateIn(language, published), blocks: ARTICLE.blocks.map((block) => fill(block, article.texts)),
+      publishedLabel: ui.published, published, date: dateIn(language, published), blocks: ARTICLE.blocks.map((block) => fill(block, words)),
       reading: { path, title, summary, tags, back: { href: `${link('/')}#writing`, label: ui.backToWriting }, contact: { href: `${link('/')}#contact`, label: ui.discussSystem } },
     },
     seo: { title: `${title} | ${SITE.name}`, description: summary, path, language, type: 'article', data: readingData(locale, { type: 'BlogPosting', url: SITE.origin + link(path), title, summary, tags, published }) },
   };
 };
 
-const fill = (block: Block, texts: readonly string[]): ArticleBlock => {
-  const word = (index: number): string => {
-    const text = texts[index];
-    if (text === undefined) throw new Error(`The article has no text ${index}.`);
-    return text;
-  };
-  switch (block.kind) {
-    case 'code': return block;
-    case 'list': return { kind: 'list', items: block.items.map((item) => ({ text: word(item) })) };
-    case 'table': return { kind: 'table', head: block.head.map(word), rows: block.rows.map((row) => row.map((cell) => ({ ...cell, text: word(cell.text) }))) };
-    default: return { ...block, text: word(block.text) };
-  }
+type Words = (index: number) => string;
+const wordsIn = (texts: readonly string[]): Words => (index) => {
+  const text = texts[index];
+  if (text === undefined) throw new Error(`The article has no text ${index}.`);
+  return text;
 };
+
+const fillLine = ({ text, slots }: Line<number>, words: Words): Line<string> => ({ text: words(text), slots });
+/** One way of filling for each kind of block. A kind that is missing here stops the build. */
+const FILL: { readonly [Kind in BlockKind]: (block: Block<number, Kind>, words: Words) => Block<string, Kind> } = {
+  paragraph: (block, words) => ({ kind: 'paragraph', ...fillLine(block, words) }),
+  heading: (block, words) => ({ kind: 'heading', ...fillLine(block, words) }),
+  quote: (block, words) => ({ kind: 'quote', ...fillLine(block, words) }),
+  list: ({ items }, words) => ({ kind: 'list', items: items.map((item) => fillLine(item, words)) }),
+  code: (block) => block,
+  table: ({ head, rows }, words) => ({ kind: 'table', head: head.map(words), rows: rows.map((row) => row.map((cell) => fillLine(cell, words))) }),
+};
+const fill = <Kind extends BlockKind>(block: Block<number, Kind>, words: Words): Block<string, Kind> => FILL[block.kind](block, words);
 
 const dateIn = (language: Language, day: string): string =>
   new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(day));

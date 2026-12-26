@@ -4,7 +4,7 @@ import type { Slot } from '@content/article';
 export type Part = { readonly text: string; readonly bold: boolean } | Slot;
 
 /** 'A **bold** word and {0}' as parts, so no translation is ever read as HTML. */
-export const partsOf = (source: string, slots: readonly Slot[] = []): readonly Part[] =>
+export const partsOf = (source: string, slots: readonly Slot[]): readonly Part[] =>
   source.split('**').flatMap((run, i) =>
     run.split(/(\{\d+\})/).filter(Boolean).map((piece): Part => {
       const slot = /^\{(\d+)\}$/.exec(piece);
@@ -23,6 +23,6 @@ export const partsOf = (source: string, slots: readonly Slot[] = []): readonly P
 })
 export class RichText {
   readonly text = input.required<string>();
-  readonly slots = input<readonly Slot[]>();
+  readonly slots = input<readonly Slot[]>([]);
   protected readonly parts = computed(() => partsOf(this.text(), this.slots()));
 }
