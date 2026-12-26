@@ -2,9 +2,9 @@
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.js';
-import { hide, guess } from '../worker/chat-log.js';
+import { askerOf, guess, hide, maySave, purge, questions, save } from '../worker/chat-log.js';
 const sql = new DatabaseSync(':memory:');
-const DB = { prepare(q) { let v = []; const me = { bind(...a) { v = a; return me; }, async run() { sql.prepare(q).run(...v); return {}; }, async all() { return { results: sql.prepare(q).all(...v) }; } }; return me; } };
+const database = sql => ({ prepare(q) { let v = []; const me = { bind(...a) { v = a; return me; }, async run() { sql.prepare(q).run(...v); return {}; }, async all() { return { results: sql.prepare(q).all(...v) }; } }; return me; } }), DB = database(sql);
 const sent = []; globalThis.fetch = async (u, i) => { sent.push({ url: String(u), body: i?.body && JSON.parse(i.body) }); return { ok: true }; };
 const KEY = 'a-long-test-key-123456', page = "<script>const SITE={chatEndpoint:'',chatSaved:false}</script>";
 let sorted = 'hiring|yes', reply = 'Use the contact form.';
@@ -51,4 +51,62 @@ assert.equal((await del('https://evil.test')).status, 403); assert.equal(rows().
 for (let i = 0; i < 10; i++) await read('/questions', { key: 'guess' + i, from: '6.6.6.6' }); assert.equal((await read('/questions', { from: '6.6.6.6' })).status, 429);
 // thirty days
 sql.prepare('UPDATE chat SET at = ? WHERE question = ?').run(Date.now() - 31 * 86400000, 'What are his rates?'); await worker.scheduled({}, env, ctx); assert.equal(rows().length, n - 2); assert.ok(!rows().some(x => x.question === 'What are his rates?')); await worker.scheduled({}, {}, ctx);
+
+// ---- the parts on their own, with a new database and a clock that the test sets ----
+{
+  const sql = new DatabaseSync(':memory:'), DB = database(sql), all = () => sql.prepare('SELECT * FROM chat ORDER BY at').all();
+  const DAY = 86400000, now = Date.UTC(2026, 5, 15, 10, 0), asked = [];
+  let sorted = { response: 'skills|yes' };
+  const env = { DB, CHAT_KEY: 'clé:with-a-colon-1', AI: { run: async (_, o) => { asked.push(o.messages[1].content); if (sorted instanceof Error) throw sorted; return sorted; } } };
+  const one = (question, at = now, more = {}) => save({ question, answer: 'Yes.', asker: 'visitor', ...more }, env, at);
+
+  // private details are hidden before anything else sees them
+  for (const [said, kept] of [['me@a.b.co.uk, you+x@site.eu', '[email] [email]'], ['+420777123456', '[number]'], ['01 234-5678 90', '[number]'], ['https://cz.linkedin.com/in/jo-doe?x=1', '[profile]'], ['Angular 22 in 2026, 35,000 machines', 'Angular 22 in 2026, 35,000 machines'], [undefined, '']]) assert.equal(hide(said), kept, String(said));
+  await one('I am jo@acme.com', now, { answer: 'Write to tom@site.eu' });
+  assert.deepEqual([all()[0].question, all()[0].answer], ['I am [email]', 'Write to [email]']);
+  assert.deepEqual(asked.map(a => JSON.parse(a)), [{ question: 'I am [email]', answer: 'Write to [email]' }], 'the sorting AI gets the hidden text');
+
+  // the topic comes from the AI, or else from the word list
+  let at = now;
+  for (const [said, answer, topic, answered] of [
+    [{ response: 'Case Studies | NO' }, 'Yes.', 'case studies', 0], [{ choices: [{ message: { content: 'hiring|yes' } }] }, 'Yes.', 'hiring', 1],
+    [{ response: 'nonsense' }, 'Yes.', 'skills', 1], [new Error('down'), 'I do not know.', 'skills', 0], [null, 'I don’t know that.', 'skills', 0]]) {
+    sorted = said; await one('Does he use Flutter?', ++at, { answer });
+    const last = all().at(-1); assert.deepEqual([last.topic, last.answered], [topic, answered], String(said?.response ?? said));
+  }
+
+  // who may be saved
+  const from = (headers = {}) => new Request('https://site.test/', { headers });
+  assert.equal(maySave(from(), env, { notice: true }), true);
+  for (const body of [undefined, null, {}, { notice: false }, { notice: 'true' }, { notice: 1 }]) assert.equal(maySave(from(), env, body), false, `notice: ${JSON.stringify(body)}`);
+  assert.equal(maySave(from({ 'sec-gpc': '1' }), env, { notice: true }), false); assert.equal(maySave(from({ 'sec-gpc': '0' }), env, { notice: true }), true); assert.equal(maySave(from(), {}, { notice: true }), false);
+  assert.equal(askerOf(from({ cookie: 'a=1; tester=1' })), 'test'); assert.equal(askerOf(from({ cookie: 'nottester=1; tester=10' })), 'visitor');
+
+  // deleted after exactly thirty days: by the daily job, by a new question, and before the private page is read
+  const old = () => all().filter(r => r.question === 'old').length;
+  sql.exec('DELETE FROM chat'); await one('old'); await purge(env, now + 30 * DAY); assert.equal(old(), 1, 'the last moment'); await purge(env, now + 30 * DAY + 1); assert.equal(old(), 0);
+  await one('old'); await one('new', now + 31 * DAY); assert.deepEqual(all().map(r => r.question), ['new']);
+  const page = (path = '/questions', { user = 'tom:' + env.CHAT_KEY, at = now, ip = '1.1.1.1', headers = {}, ...init } = {}) => questions(new Request('https://site.test' + path, { ...init, headers: { 'cf-connecting-ip': ip, ...(user === null ? {} : { authorization: user.includes(' ') ? user : 'Basic ' + Buffer.from(user).toString('base64') }), ...headers } }), env, at);
+  let r = await page('/questions', { at: now + 62 * DAY }); assert.equal(r.status, 200, 'a key with a colon and an accent works'); assert.match(await r.text(), /Nothing here yet/); assert.equal(all().length, 0);
+
+  // the key
+  await one('secret question');
+  for (const user of [':', 'tom:', 'tom:wrong', 'tom:' + env.CHAT_KEY + 'x', 'Bearer ' + btoa('tom:' + env.CHAT_KEY), 'Basic %%%', 'Basic ']) { r = await page('/questions', { user, ip: '2.2.2.2' }); assert.equal(r.status, 401, user); assert.doesNotMatch(await r.text(), /secret/); }
+  for (let i = 0; i < 20; i++) assert.equal((await page('/questions', { user: null, ip: '3.3.3.3' })).status, 401, 'opening the page without a key is not a guess');
+  assert.equal((await page('/questions', { ip: '3.3.3.3' })).status, 200);
+  for (let i = 0; i < 10; i++) await page('/questions', { user: 'tom:no', ip: '4.4.4.4' });
+  assert.equal((await page('/questions', { ip: '4.4.4.4', at: now + 599999 })).status, 429); assert.equal((await page('/questions', { ip: '4.4.4.4', at: now + 600000 })).status, 200, 'ten minutes later the right key works again');
+
+  // reading and deleting
+  r = await page('/questions?show=<script>'); assert.match(r.headers.get('content-security-policy'), /default-src 'none'/); assert.match(await r.text(), /aria-current="page">Visitors \(1\)/);
+  assert.equal((await page('/questions', { method: 'PUT' })).status, 405);
+  const remove = (id, headers) => page('/questions?show=all', { method: 'POST', body: new URLSearchParams({ id }), headers });
+  assert.equal((await remove(all()[0].id)).status, 403, 'no origin'); assert.equal((await page('/questions', { user: null, method: 'POST', body: 'id=1' })).status, 401); assert.equal(all().length, 1);
+  await remove('', { origin: 'https://site.test' }); await remove("' OR 1=1 --", { origin: 'https://site.test' }); assert.equal(all().length, 1);
+  r = await remove(all()[0].id, { origin: 'https://site.test' }); assert.equal(r.headers.get('location'), '/questions?show=all'); assert.equal(all().length, 0);
+
+  // Mixpanel is optional, and when it fails the question is still saved
+  const n = sent.length; await one('no token'); assert.equal(sent.length, n); assert.equal(all().length, 1);
+  globalThis.fetch = async () => { throw new Error('down'); }; await save({ question: 'x', answer: 'Yes.', asker: 'visitor' }, { ...env, MIXPANEL_TOKEN: 'abcdef0123456789' }, now + 1); assert.equal(all().length, 2);
+}
 console.log('All chat log checks pass');
