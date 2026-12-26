@@ -250,19 +250,8 @@ const LAND={
 const ZONE={'Europe/London':'GB','Europe/Berlin':'DE','Europe/Paris':'FR','Europe/Madrid':'ES','Atlantic/Canary':'ES','Europe/Rome':'IT','Europe/Amsterdam':'NL','Europe/Warsaw':'PL','Europe/Vienna':'AT','Europe/Zurich':'CH','Europe/Bratislava':'SK','Europe/Lisbon':'PT','Europe/Copenhagen':'DK','Europe/Dublin':'IE','Europe/Prague':'CZ','Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Tokyo':'JP',
  'America/New_York':'US','America/Chicago':'US','America/Denver':'US','America/Phoenix':'US','America/Los_Angeles':'US','America/Anchorage':'US','Pacific/Honolulu':'US','America/Detroit':'US','America/Toronto':'CA','America/Vancouver':'CA','America/Edmonton':'CA','America/Winnipeg':'CA','America/Halifax':'CA','America/Sao_Paulo':'BR','America/Fortaleza':'BR','America/Manaus':'BR','Australia/Sydney':'AU','Australia/Melbourne':'AU','Australia/Brisbane':'AU','Australia/Perth':'AU','Australia/Adelaide':'AU'};
 const HELLO={IE:'Dia dhuit',IN:'Namaste'};
-// hello, sentence start, sentence end (set in italic), role, work button, short button, language note
-const L={en:['Hello','I take on complex UI systems and leave them','easier to change, faster to use, safer to own.','AI-native UI systems architect. Irish, based in Prague.','View client outcomes','In 30 seconds',''],
- cs:['Ahoj','Beru si na starost složité UI systémy a předávám je tak, že se','snáz mění, rychleji používají a bezpečněji spravují.','Architekt UI systémů s AI. Ir žijící v Praze.','Ukázky práce','Za 30 sekund','Zbytek stránky je v angličtině.'],
- de:['Hallo','Ich übernehme komplexe UI-Systeme und mache sie','leichter änderbar, schneller nutzbar und sicherer zu betreiben.','AI-nativer UI-Systemarchitekt. Ire, lebt in Prag.','Arbeiten ansehen','In 30 Sekunden','Der Rest der Seite ist auf Englisch.'],
- fr:['Bonjour','Je reprends des systèmes d’interface complexes et je les rends','plus faciles à faire évoluer, plus rapides à utiliser et plus sûrs à maintenir.','Architecte de systèmes UI, natif de l’IA. Irlandais, installé à Prague.','Voir les projets','En 30 secondes','Le reste de la page est en anglais.'],
- es:['Hola','Asumo sistemas de interfaz complejos y los dejo','más fáciles de cambiar, más rápidos de usar y más seguros de mantener.','Arquitecto de sistemas UI nativo en IA. Irlandés, vive en Praga.','Ver proyectos','En 30 segundos','El resto de la página está en inglés.'],
- it:['Ciao','Prendo in carico sistemi UI complessi e li lascio','più facili da modificare, più veloci da usare e più sicuri da gestire.','Architetto di sistemi UI nativo dell’IA. Irlandese, vive a Praga.','Vedi i lavori','In 30 secondi','Il resto della pagina è in inglese.'],
- nl:['Hallo','Ik pak complexe UI-systemen aan en maak ze','makkelijker aan te passen, sneller in gebruik en veiliger in beheer.','AI-native UI-systeemarchitect. Ier, woont in Praag.','Bekijk het werk','In 30 seconden','De rest van de pagina is in het Engels.'],
- pl:['Cześć','Przejmuję złożone systemy UI i sprawiam, że są','łatwiejsze do zmiany, szybsze w użyciu i bezpieczniejsze w utrzymaniu.','Architekt systemów UI pracujący z AI. Irlandczyk mieszkający w Pradze.','Zobacz realizacje','W 30 sekund','Reszta strony jest po angielsku.'],
- sk:['Ahoj','Beriem si na starosť zložité UI systémy a odovzdávam ich tak, že sa','ľahšie menia, rýchlejšie používajú a bezpečnejšie spravujú.','Architekt UI systémov s AI. Ír žijúci v Prahe.','Ukážky práce','Za 30 sekúnd','Zvyšok stránky je v angličtine.'],
- pt:['Olá','Assumo sistemas de UI complexos e deixo-os','mais fáceis de alterar, mais rápidos de usar e mais seguros de manter.','Arquiteto de sistemas UI nativo em IA. Irlandês, a viver em Praga.','Ver trabalhos','Em 30 segundos','O resto da página está em inglês.'],
- da:['Hej','Jeg tager fat i komplekse UI-systemer og gør dem','lettere at ændre, hurtigere at bruge og sikrere at eje.','AI-native UI-systemarkitekt. Irer, bosat i Prag.','Se mit arbejde','På 30 sekunder','Resten af siden er på engelsk.'],
- ja:['こんにちは','複雑なUIシステムを引き受け、','変えやすく、速く使え、安心して保守できる状態にします。','AIネイティブのUIシステムアーキテクト。アイルランド出身、プラハ在住。','実績を見る','30秒で紹介','このページのほかの部分は英語です。']};
+// every page is built in its own language, so the words of the banner are on the page already
+const LANGS=['en','cs','de','fr','es','it','nl','pl','sk','pt','da','ja'],GREETING=$('hi').textContent;
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'',prefs=navigator.languages?.length?navigator.languages:[navigator.language||'en'];
 // where the visitor is: their time zone names the country, then the region of their language. No permission, no network
@@ -274,47 +263,48 @@ const cleanAI=(place,list)=>{if(typeof place!=='string'||!Array.isArray(list))re
 let ai=null;try{const a=JSON.parse(store.get('ai'));ai=a&&cleanAI(a.place,a.list.map(m=>({name:m.n,fill:m.d,lines:m.l})))}catch{}
 if(ai)LAND.ai=()=>ai.list;
 const here=/^[A-Z]{2}$/.test(found)?found:'default';X.here=here;let picked=store.get('cc');if(picked==='default')picked=null;let CC=picked||here,lang=document.documentElement.lang||'en';
-if(picked&&!LAND[CC]&&!['IE','CZ'].includes(CC)){picked=null;CC=here}if(!L[lang])lang='en';
+if(picked&&!LAND[CC]&&!['IE','CZ'].includes(CC)){picked=null;CC=here}if(!LANGS.includes(lang))lang='en';
 const BD=B.slice(),LD=lights.slice(),cut=BD.findIndex(b=>b.n==='Týn Church'),lcut=LD.findIndex(p=>p[0]>1460);
 const nameOf=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c)}catch{return c}};
 function setPlace(){
   const own=LAND[CC];B.length=0;lights.length=0;
   if(own){B.push(...own());B.push(...BD.slice(cut));lights.push(...LD.slice(lcut));for(const b of B.slice(0,3))for(let i=0;i<14;i++)lights.push([b.x-b.w*.2+rnd()*b.w*.4,-12-rnd()*60])}else{B.push(...BD);lights.push(...LD)}
   marks=B.filter(b=>b.n);
-  const t=L[lang],c=/^[A-Z]{2}$/.test(CC)?CC:null;
-  $('hi').textContent=CC==='ai'?`${t[0]}, ${ai.place}`:c?`${HELLO[c]&&lang==='en'?HELLO[c]:t[0]}, ${nameOf(c)}`:t[0];
-  $('tagA').textContent=t[1];$('tagB').textContent=t[2];$('role').textContent=t[3];$('lnote').hidden=true;$('goWork').textContent=t[4];$('go30').textContent=t[5];
+  const c=/^[A-Z]{2}$/.test(CC)?CC:null;
+  $('hi').textContent=CC==='ai'?`${GREETING}, ${ai.place}`:c?`${HELLO[c]&&lang==='en'?HELLO[c]:GREETING}, ${nameOf(c)}`:GREETING;
+  $('lnote').hidden=true;
   $('copy0').lang=lang;const en=(k,v)=>new Intl.DisplayNames(['en'],{type:k}).of(v),pn=CC==='ai'?ai.place:own?en('region',c):'Dublin';
   $('whereP').textContent=CC==='ai'?ai.place:!picked&&zoneCity?zoneCity:c?nameOf(c):'Dublin';X.place=CC;$('whereT').textContent=new Intl.DisplayNames([lang],{type:'language'}).of(lang).replace(/^./,m=>m.toLocaleUpperCase(lang));X.speak?.(lang);
   cv.setAttribute('aria-label',`A landmark made of dots with a gold line flowing round it. It turns liquid and becomes St Vitus Cathedral in Prague.`);
 }
 $('cc').innerHTML='<option value="default">Where I am now'+(zoneCity?` (${zoneCity})`:"")+'</option>'+['IE','CZ',...Object.keys(LAND).filter(c=>c!=='ai')].map(c=>[c,new Intl.DisplayNames(['en'],{type:'region'}).of(c)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([c,n])=>`<option value="${c}">${n}</option>`).join('');
 const aiOpt=()=>{if(!ai)return;let o=$('cc').querySelector('[value=ai]');if(!o){o=new Option('','ai');$('cc').prepend(o)}o.textContent=`AI drawing: ${ai.place}`};
-$('lg').innerHTML=Object.keys(L).map(c=>`<option value="${c}">${new Intl.DisplayNames([c],{type:'language'}).of(c).replace(/^./,m=>m.toLocaleUpperCase(c))}</option>`).join('');
+$('lg').innerHTML=LANGS.map(c=>`<option value="${c}">${new Intl.DisplayNames([c],{type:'language'}).of(c).replace(/^./,m=>m.toLocaleUpperCase(c))}</option>`).join('');
 aiOpt();$('cc').value=picked||'default';$('lg').value=lang;const openPlace=id=>()=>{$('place').showModal();$(id).focus()};$('where').onclick=openPlace('cc');$('whereL').onclick=openPlace('lg');$('navLoc').onclick=openPlace('cc');$('menuLoc').onclick=()=>{$('menu').open=false;openPlace('cc')()};
 const refit=()=>{if(hz){const c=cv.getBoundingClientRect();size(c.width,c.height,Math.min(2,devicePixelRatio||1))}},redo=()=>{setPlace();dirty=true;shown='';k=0;born=0;refit();kick()};
 document.fonts?.ready.then(()=>{refit();kick()});
 X.useAI=(place,list)=>{const a=cleanAI(place,list);if(!a)return false;ai=a;LAND.ai=()=>ai.list;CC=picked='ai';store.set('ai',JSON.stringify(a));store.set('cc','ai');aiOpt();$('cc').value='ai';redo();return true};
-{const src=new WeakMap(),ats=new WeakMap(),A=['aria-label','placeholder'],NO='script,style,code,pre,#copy0,#tqL,#agents,#log,#rink,#qM,#qBy',cache={};let map=null,cur='en',mo;
+{const src=new WeakMap(),ats=new WeakMap(),A=['aria-label','placeholder'],NO='script,style,code,pre,#copy0,#tqL,#agents,#log,#rink,#qM,#qBy',cache={};let map=null,names={},cur='en',mo;
+const say=(key,values)=>names[key].replace(/\{(\w+)\}/g,(_,name)=>values[name]),local=n=>new Intl.NumberFormat(cur).format(+n.replace(/,/g,''));
 const list=t=>new Intl.ListFormat(cur).format(t.split(/, | and /).map(x=>map[x]||x));
 const tr=(t,e)=>{if(Object.hasOwn(map,t))return map[t];let m;
-  if(m=t.match(/^(\d{4}) to (now|\d{4})$/))return m[1]+'–'+(m[2]==='now'?map.today:m[2]);
-  if(m=t.match(/^Skills used: (.+)$/))return map['Skills used']+': '+m[1].split(', ').map(x=>map[x]||x).join(', ');
+  if(m=t.match(/^(\d{4}) to (now|\d{4})$/))return m[1]+'–'+(m[2]==='now'?names['home.career.today']:m[2]);
+  if(m=t.match(/^Skills used: (.+)$/))return names['home.career.skill.used']+': '+m[1].split(', ').map(x=>map[x]||x).join(', ');
   if(e.closest('#skT')&&(m=t.match(/^(.+?): (.+)\.$/)))return (map[m[1]]||m[1])+': '+list(m[2]);
-  if(m=t.match(/^(\d{1,3}(?:,\d{3})+)(\+?)$/))return new Intl.NumberFormat(cur).format(+m[1].replace(/,/g,''))+m[2];
-  if(m=t.match(/^(\d\.\d)M$/))return new Intl.NumberFormat(cur).format(+m[1])+'M';
-  if(m=t.match(/^Prague (\d\d:\d\d)$/))return map.Prague+' '+m[1];
-  if(m=t.match(/^(.+), in the city I call home$/))return map['{0}, in the city I call home'].replace('{0}',m[1]);if(m=t.match(/^(?:(.+), )?([\d,]+) km from my desk$/))return map['{0}, {1} km from my desk'].replace(...m[1]?['{0}',m[1]]:[/^\{0\}[,、] ?/,'']).replace('{1}',new Intl.NumberFormat(cur).format(+m[2].replace(/,/g,'')));
+  if(m=t.match(/^(\d{1,3}(?:,\d{3})+)(\+?)$/))return local(m[1])+m[2];
+  if(m=t.match(/^(\d\.\d)M$/))return local(m[1])+'M';
+  if(m=t.match(/^Prague (\d\d:\d\d)$/))return names['home.hero.clock.city']+' '+m[1];
+  if(m=t.match(/^(.+), in the city I call home$/))return say('home.hero.place.home',{place:m[1]});
+  if(m=t.match(/^(?:(.+), )?([\d,]+) km from my desk$/))return m[1]?say('home.hero.place.distance',{place:m[1],distance:local(m[2])}):say('home.hero.place.distanceOnly',{distance:local(m[2])});
   if(t==='9 October 2026')return new Intl.DateTimeFormat(cur,{dateStyle:'long',timeZone:'UTC'}).format(Date.UTC(2026,9,9));
-  if(e.tagName==='OPTION'&&e.parentElement?.id==='cc'){if(/^[A-Z]{2}$/.test(e.value))return nameOf(e.value);if(m=t.match(/^Where I am now(.*)$/))return map['Where I am now']+m[1]}
+  if(e.tagName==='OPTION'&&e.parentElement?.id==='cc'){if(/^[A-Z]{2}$/.test(e.value))return nameOf(e.value);if(m=t.match(/^Where I am now(.*)$/))return names['home.place.landmarks.here']+m[1]}
   return null};
 const text=n=>{const e=n.parentElement;if(!e||e.closest(NO))return;const s=src.get(n),en=s&&s.out===n.data?s.en:n.data,k=en.replace(/\s+/g,' ').trim();if(!k)return;
   const to=map?tr(k,e):null,out=to===null?en:en.match(/^\s*/)[0]+to+en.match(/\s*$/)[0];src.set(n,{en,out});if(n.data!==out)n.data=out};
 const attr=e=>{if(e.closest(NO))return;for(const a of A){const v=e.getAttribute(a);if(!v)continue;const b=ats.get(e)||{},s=b[a],en=s&&s.out===v?s.en:v,out=map&&tr(en,e)||en;b[a]={en,out};ats.set(e,b);if(out!==v)e.setAttribute(a,out)}};
 const walk=r=>{if(r.nodeType===3)return text(r);if(r.nodeType!==1||r.closest(NO))return;if(r.matches('[aria-label],[placeholder]'))attr(r);r.querySelectorAll('[aria-label],[placeholder]').forEach(attr);const w=document.createTreeWalker(r,4);while(w.nextNode())text(w.currentNode)};
-X.tr=t=>map&&map[t]||t;
 X.en=e=>{let o='';const w=document.createTreeWalker(e,4);while(w.nextNode()){const s=src.get(w.currentNode);o+=s&&s.out===w.currentNode.data?s.en:w.currentNode.data}return o}; // the English text, so that visit counts stay in one language
-const show=(l,m)=>{cur=l;map=m;document.documentElement.lang=m?l:'en';for(const q of ['#agents','#log','#rink','#qM','#qBy'])document.querySelector(q)?.setAttribute('lang','en');walk(document.body);mo?.disconnect();mo=null;
+const show=(l,m)=>{cur=l;map=m&&m.text;names=m?m.named:{};document.documentElement.lang=m?l:'en';for(const q of ['#agents','#log','#rink','#qM','#qBy'])document.querySelector(q)?.setAttribute('lang','en');walk(document.body);mo?.disconnect();mo=null;
   if(m){mo=new MutationObserver(r=>{for(const x of r)x.type==='childList'?x.addedNodes.forEach(walk):x.type==='attributes'?attr(x.target):text(x.target)});mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:A})}
   X.spoke?.();dispatchEvent(new Event('resize'))};
 X.speak=async l=>{if(l===X.want)return;X.want=l;if(l==='en'){if(map)show('en',null);return}try{const m=cache[l]||=await fetch('/i18n/home-'+l+'.json').then(r=>r.ok?r.json():Promise.reject());if(X.want===l)show(l,m)}catch{if(X.want===l){X.want='';if(map)show('en',null)}}}}

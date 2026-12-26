@@ -24,5 +24,5 @@ export interface Reading {
 })
 export class ReadingLayout {
   readonly reading = input.required<Reading>();
-  readonly tint = input<string>();
+  readonly tint = input('');
 }

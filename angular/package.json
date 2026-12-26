@@ -2,12 +2,12 @@
   "name": "tomloughlin-site",
   "version": "0.0.0",
   "scripts": {
-    "start": "ng serve",
-    "build": "ng build && node tools/finish.mjs",
-    "test": "node test/architecture.mjs && ng test --watch=false && node test/worker.mjs && node test/agents.mjs && node test/chat-log.mjs",
+    "start": "node tools/i18n.mjs && ng serve",
+    "build": "node tools/i18n.mjs && ng build && node tools/finish.mjs",
+    "test": "node test/architecture.mjs && node test/i18n.mjs && ng test --watch=false && node test/worker.mjs && node test/agents.mjs && node test/chat-log.mjs",
     "look": "node test/serve.mjs",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "storybook": "node tools/i18n.mjs && storybook dev -p 6006",
+    "build-storybook": "node tools/i18n.mjs && storybook build"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

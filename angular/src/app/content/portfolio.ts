@@ -21,94 +21,94 @@ export type Skill = (typeof SKILLS)[number];
 
 export const SERVICES: readonly Service[] = [
   {
-    "name": "UI architecture audit",
-    "fit": "Best fit: teams inheriting a large frontend or planning a high-risk change.",
-    "summary": "A focused review of boundaries, state, routing, rendering, accessibility and delivery risks.",
+    "name": "home.services.audit.name",
+    "fit": "home.services.audit.fit",
+    "summary": "home.services.audit.summary",
     "results": [
-      "Prioritized architecture findings",
-      "Modernization sequence with trade-offs",
-      "Concrete performance and maintainability actions"
+      "home.services.audit.result.findings",
+      "home.services.audit.result.sequence",
+      "home.services.audit.result.actions"
     ],
-    "proof": "At Casenet I stepped in during a direction gap on a US-wide healthcare suite.",
+    "proof": "home.services.audit.proof",
     "seeId": "r3",
-    "seeLabel": "See the Casenet role",
-    "before": "Everything depends on everything.",
-    "after": "Clear boundaries, few crossings."
+    "seeLabel": "home.services.audit.seeRole",
+    "before": "home.services.audit.before",
+    "after": "home.services.audit.after"
   },
   {
-    "name": "UI modernization",
-    "fit": "Best fit: mature products with legacy patterns, slow screens or brittle state.",
-    "summary": "Hands-on work that improves architecture and performance without stopping product delivery.",
+    "name": "home.services.modernization.name",
+    "fit": "home.services.modernization.fit",
+    "summary": "home.services.modernization.summary",
     "results": [
-      "Incremental migration plan for long-lived Angular products",
-      "Signals and RxJS boundaries that remain understandable",
-      "Measured rendering and bundle improvements"
+      "home.services.modernization.result.migration",
+      "home.services.modernization.result.boundaries",
+      "home.services.modernization.result.measurements"
     ],
-    "proof": "+25% state-store throughput in healthcare, +45% rendering at Bühler, as reported.",
+    "proof": "home.services.modernization.proof",
     "seeId": "tab2",
-    "seeLabel": "See the healthcare case",
-    "before": "One change redraws every component.",
-    "after": "One change redraws one path."
+    "seeLabel": "home.services.modernization.seeRole",
+    "before": "home.services.modernization.before",
+    "after": "home.services.modernization.after"
   },
   {
-    "name": "Technical delivery leadership",
-    "fit": "Best fit: teams facing an architecture gap, a critical launch or rapid growth.",
-    "summary": "Short-term senior technical leadership for difficult phases, from discovery through a stable handover.",
+    "name": "home.services.leadership.name",
+    "fit": "home.services.leadership.fit",
+    "summary": "home.services.leadership.summary",
     "results": [
-      "Clear technical direction",
-      "Decision records and reusable patterns",
-      "Coaching that leaves the team stronger"
+      "home.services.leadership.result.direction",
+      "home.services.leadership.result.records",
+      "home.services.leadership.result.coaching"
     ],
-    "proof": "At Jumpshot the team grew from 4 to 14 and shipped three products in six months.",
+    "proof": "home.services.leadership.proof",
     "seeId": "r5",
-    "seeLabel": "See the Jumpshot role",
-    "before": "Good people, many directions.",
-    "after": "Same people, one direction."
+    "seeLabel": "home.services.leadership.seeRole",
+    "before": "home.services.leadership.before",
+    "after": "home.services.leadership.after"
   },
   {
-    "name": "Agent-ready UI architecture",
-    "fit": "Best fit: teams adding generative UI, or modernizing without a rewrite.",
-    "summary": "Component contracts, catalogs and delivery rules that let agents implement inside a system the team can still own.",
+    "name": "home.services.agentReady.name",
+    "fit": "home.services.agentReady.fit",
+    "summary": "home.services.agentReady.summary",
     "results": [
-      "Interaction and data contracts",
-      "A verification loop for agent-written changes",
-      "An adoption path the team can run"
+      "home.services.agentReady.result.contracts",
+      "home.services.agentReady.result.verification",
+      "home.services.agentReady.result.adoption"
     ],
-    "proof": "At Workday I built an AI-first component library and an A2UI adapter in about three weeks. The team had planned roughly a quarter for it.",
+    "proof": "home.services.agentReady.proof",
     "seeId": "r0",
-    "seeLabel": "See the Workday role",
-    "before": "Agents touch anything they like.",
-    "after": "Agents work inside the contract."
+    "seeLabel": "home.services.agentReady.seeRole",
+    "before": "home.services.agentReady.before",
+    "after": "home.services.agentReady.after"
   }
 ];
 
 export const JOBS: readonly Job[] = [
   {
     "company": "Workday",
-    "role": "Software Engineer",
+    "role": "home.career.workday.role",
     "period": "2022 to now",
     "figure": "~3 weeks",
-    "figureText": "to deliver roughly what the team had planned for a quarter.",
+    "figureText": "home.career.workday.figure.text",
     "points": [
       {
-        "lead": "An AI-first component library.",
-        "text": "I built the UI library and the schema behind it. AI can compose screens from it, and only from parts the contract allows."
+        "lead": "home.career.workday.library.title",
+        "text": "home.career.workday.library.text"
       },
       {
-        "lead": "An A2UI adapter.",
-        "text": "It converts legacy UI code into A2UI-ready components, so older screens can be prompted by AI without a rewrite."
+        "lead": "home.career.workday.adapter.title",
+        "text": "home.career.workday.adapter.text"
       },
       {
-        "lead": "A skill that builds the cards.",
-        "text": "It creates card instances, links them to connectors such as Jira and Confluence, cross-references the two, then connects the APIs."
+        "lead": "home.career.workday.cards.title",
+        "text": "home.career.workday.cards.text"
       },
       {
-        "lead": "Localization, finished.",
-        "text": "I took People Analytics localization from a stalled program to completion across 62 merged pull requests."
+        "lead": "home.career.workday.localization.title",
+        "text": "home.career.workday.localization.text"
       },
       {
-        "lead": "Faster foundations.",
-        "text": "I extracted shared Drive, HTTP client and query-builder libraries. SWC and pnpm made transpilation 10–20× faster."
+        "lead": "home.career.workday.foundations.title",
+        "text": "home.career.workday.foundations.text"
       }
     ],
     "skills": [
@@ -120,15 +120,15 @@ export const JOBS: readonly Job[] = [
   },
   {
     "company": "Hysch",
-    "role": "Co-founder and UI Architect",
+    "role": "home.career.hysch.role",
     "period": "2023 to now",
-    "motto": "Privacy-first, by design.",
+    "motto": "home.career.hysch.motto",
     "points": [
       {
-        "text": "I architect a privacy-focused platform for high-security environments."
+        "text": "home.career.hysch.platform"
       },
       {
-        "text": "The mobile experience is secure, cross-platform and centred on data sovereignty."
+        "text": "home.career.hysch.mobile"
       }
     ],
     "skills": [
@@ -138,19 +138,19 @@ export const JOBS: readonly Job[] = [
   },
   {
     "company": "Bühler Group",
-    "role": "Senior Front-End Engineer, R&D",
+    "role": "home.career.buhler.role",
     "period": "2020 to 2022",
     "figure": "+45%",
-    "figureText": "rendering gain from a custom Vanilla JS reactivity layer.",
+    "figureText": "home.career.buhler.figure.text",
     "points": [
       {
-        "text": "Built a binary-to-UI contract over .NET interop for 35,000+ machine configurations."
+        "text": "home.career.buhler.contract"
       },
       {
-        "text": "Built and evolved Angular interfaces for global industrial systems."
+        "text": "home.career.buhler.interfaces"
       },
       {
-        "text": "Designed a hardware debug console that made R&D troubleshooting faster."
+        "text": "home.career.buhler.console"
       }
     ],
     "skills": [
@@ -161,16 +161,16 @@ export const JOBS: readonly Job[] = [
   },
   {
     "company": "Casenet",
-    "role": "Team Lead, Senior Front-End",
+    "role": "home.career.casenet.role",
     "period": "2019 to 2020",
     "figure": "+25%",
-    "figureText": "performance from overhauling complex RxJS state-store streams.",
+    "figureText": "home.career.casenet.figure.text",
     "points": [
       {
-        "text": "Technical lead for modern Angular work across a US-wide healthcare suite."
+        "text": "home.career.casenet.technicalLead"
       },
       {
-        "text": "Stepped into leadership during a direction gap."
+        "text": "home.career.casenet.leadershipGap"
       }
     ],
     "skills": [
@@ -182,16 +182,16 @@ export const JOBS: readonly Job[] = [
   },
   {
     "company": "Kingfisher",
-    "role": "UI Engineer",
+    "role": "home.career.kingfisher.role",
     "period": "Retail",
     "figure": "300+",
-    "figureText": "stores running offline-first tools, synced by Web Workers.",
+    "figureText": "home.career.kingfisher.figure.text",
     "points": [
       {
-        "text": "Built Angular applications for retail teams across B&Q and Screwfix."
+        "text": "home.career.kingfisher.applications"
       },
       {
-        "text": "Kept shop-floor work responsive while data synced in the background."
+        "text": "home.career.kingfisher.backgroundSync"
       }
     ],
     "skills": [
@@ -201,16 +201,16 @@ export const JOBS: readonly Job[] = [
   },
   {
     "company": "Jumpshot",
-    "role": "Software Engineer",
+    "role": "home.career.jumpshot.role",
     "period": "Data",
     "figure": "4 → 14",
-    "figureText": "engineers as the team grew, with three applications shipped in six months.",
+    "figureText": "home.career.jumpshot.figure.text",
     "points": [
       {
-        "text": "RxJS state hydration across all three products."
+        "text": "home.career.jumpshot.hydration"
       },
       {
-        "text": "Worked on validation at 0.5M daily clickstreams."
+        "text": "home.career.jumpshot.validation"
       }
     ],
     "skills": [
@@ -222,20 +222,20 @@ export const JOBS: readonly Job[] = [
 /** How old code becomes ready for AI, shown under the first job. */
 export const FLOW: readonly { readonly name: TextKey; readonly text: TextKey }[] = [
   {
-    "name": "Legacy UI",
-    "text": "Code that AI cannot read or reuse."
+    "name": "home.career.flow.legacy.title",
+    "text": "home.career.flow.legacy.text"
   },
   {
-    "name": "A2UI adapter",
-    "text": "Turns it into components with a contract."
+    "name": "home.career.flow.adapter.title",
+    "text": "home.career.flow.adapter.text"
   },
   {
-    "name": "Schema and library",
-    "text": "AI composes cards from known parts."
+    "name": "home.career.flow.schema.title",
+    "text": "home.career.flow.schema.text"
   },
   {
-    "name": "Live cards",
-    "text": "Linked to Jira, Confluence and the APIs."
+    "name": "home.career.flow.cards.title",
+    "text": "home.career.flow.cards.text"
   }
 ];
 

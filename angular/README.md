@@ -27,6 +27,18 @@
 
 The route loads the language, then calls a plain function: `(locale, slug) => { seo, view }`. The search data goes into the head. The component gets `view` as its only input. Pages are built as finished HTML. `tools/finish.mjs` takes out the Angular code, because no page needs it. Only the home page runs scripts: `public/d3-lite.js` and `public/stage.js`.
 
+## Words and languages
+
+Every text is in `src/app/content/{language}.json`, one flat list of messages per language. All 12 files have the same keys in the same order.
+
+- **Keys** say where a text is used and what it is for: `home.contact.form.name.label`. They never repeat the English words. A number in a key is a place in a list. A word is under `common` only when it means the same everywhere.
+- **Values** are [ICU messages](https://unicode-org.github.io/icu/userguide/format_parse/messages/): `{place}, {distance, number} km from my desk`. Bold words are `<strong>…</strong>`; code and links are named gaps such as `{resolve}`. Write an apostrophe as `''` or use `’`.
+- In a template: `{{ 'home.hero.greeting' | t }}`. In a page function: `locale.text(key)`, or `locale.parts(line)` for a sentence with bold words, code or links. No translation is ever read as HTML.
+- A wrong key, or a missing or misspelled value, stops the build. A message with a new gap is also added to `ARGUMENTS` in `content.ts`.
+- `core/i18n/message.ts` is the only app file that knows the ICU library. The library is not shipped.
+
+`public/stage.js` writes some English texts itself and translates them on the page. `tools/i18n.mjs` makes `public/i18n/` for it from the language files, before every build and `npm start`. It holds only the messages stage.js can need. Do not edit it; it is not in git.
+
 ## Commands
 
     npm ci
@@ -43,6 +55,8 @@ A story is a `.stories.ts` file beside its component. Its words come from the re
 ## Known gaps
 
 - `public/stage.js` is one large plain script. Move it into components one part at a time.
+- `public/stage.js` still writes English and finds the translation by the English words. When a part moves into a component, use its keys instead.
+- Some texts are in English only: the dialogs for AI agents, the game and the quest log, the self-check, a few labels for screen readers, and the not-found page.
 - The favicon and touch icon still come from the old site, so the preview does not have them.
 - `home.css` is still one 52 KB file in the old order. Split it per section when the home page can be compared with the live one.
 - The Worker's chat and visit files are the ones from the current site, still in JavaScript.

@@ -6,9 +6,9 @@ import { type Reading, ReadingLayout } from './reading-layout';
 export default { component: ReadingLayout } satisfies Meta<ReadingLayout>;
 
 /** The frame alone. The article and the case studies fill its eyebrow, facts and story. */
-export const Default = withLocale(({ link, content: { ui, article } }): { reading: Reading } => ({
+export const Default = withLocale(({ link, text }): { reading: Reading } => ({
   reading: {
-    path: `/writing/${ARTICLE.slug}`, title: article.title, summary: article.summary, tags: article.tags,
-    back: { href: link('/'), label: ui.backToWriting }, contact: { href: link('/'), label: ui.discussSystem },
+    path: `/writing/${ARTICLE.slug}`, title: text('article.closedWorlds.title'), summary: text('article.closedWorlds.summary'), tags: ARTICLE.tags.map((tag) => text(tag)),
+    back: { href: link('/'), label: text('article.page.back') }, contact: { href: link('/'), label: text('article.page.contact') },
   },
 }));
