@@ -17,6 +17,9 @@ export class ChatCounter {
   async alarm() { await this.storage.deleteAll(); }
 }
 
+/** Live, the counter is a Worker of its own (wrangler.counter.jsonc). Nobody can visit it. */
+export default { fetch: () => new Response(null, { status: 404 }) };
+
 /** The counters as one limit, for `within`. A counter gets a hash of the visitor, not the address. */
 export const exact = counters => ({
   limit: async ({ key }) => {

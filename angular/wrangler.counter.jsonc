@@ -1,0 +1,11 @@
+{
+  // The chat counter of tomloughlin.eu, as a Worker of its own without an address. Cloudflare cannot roll a Worker back past the
+  // deploy that creates its Durable Object, so the site itself must not be the one that creates it. `npm run live` deploys this first.
+  "name": "tomloughlin-chat-counter",
+  "main": "worker/chat-counter.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "CHAT_COUNTERS", "class_name": "ChatCounter" }] },
+  "migrations": [{ "tag": "chat-counter", "new_sqlite_classes": ["ChatCounter"] }]
+}

@@ -15,10 +15,14 @@ const errors = console.error; console.error = () => {};
 assert.equal(await within(undefined, 'a'), false, 'no limit set up'); assert.equal(await within({ limit: async () => { throw new Error('down'); } }, 'a'), false); console.error = errors;
 
 // the preview and the live site need every limit, each with its own count
-const settings = JSON.parse(fs.readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+const read = (file) => JSON.parse(fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '')), settings = read('wrangler.jsonc');
 const limits = [settings, settings.env.live].map(({ ratelimits }) => ratelimits);
 for (const each of limits) { assert.deepEqual(each.map((l) => l.name), ['HELLO_LIMIT', 'KEY_LIMIT']); for (const { simple } of each) assert.ok([10, 60].includes(simple.period) && simple.limit > 0); }
-for (const { durable_objects } of [settings, settings.env.live]) assert.deepEqual(durable_objects.bindings, [{ name: 'CHAT_COUNTERS', class_name: 'ChatCounter' }]);
-assert.deepEqual(settings.migrations.flatMap((m) => m.new_sqlite_classes), ['ChatCounter']);
+const counter = { name: 'CHAT_COUNTERS', class_name: 'ChatCounter' }, own = read('wrangler.counter.jsonc'), creates = (config) => config.migrations.flatMap((m) => m.new_sqlite_classes);
+assert.deepEqual([settings.durable_objects.bindings, creates(settings)], [[counter], ['ChatCounter']]);
+// live, the counter is another Worker: Cloudflare cannot roll back a Worker that created one
+assert.deepEqual([settings.env.live.durable_objects.bindings, settings.env.live.migrations], [[{ ...counter, script_name: own.name }], []]);
+assert.deepEqual([own.durable_objects.bindings, creates(own), own.workers_dev, own.routes], [[counter], ['ChatCounter'], false, undefined]);
+assert.equal(settings.keep_vars, true);
 const ids = limits.flat().map((l) => l.namespace_id); assert.equal(new Set(ids).size, ids.length);
 console.log('All limit checks pass');
