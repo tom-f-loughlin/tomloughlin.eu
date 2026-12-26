@@ -55,6 +55,7 @@ code() { curl -s -m 30 -o /dev/null -w '%{http_code}' "$@" || true; }
 holds() { if curl -s -m 30 "$SITE$1" | grep -q "$2"; then echo yes; else echo no; fi; }
 for page in / /de /ja /hockey /case-studies/offline-retail-sync /case-studies/offline-retail-sync/ /writing/ai-needs-closed-worlds /writing/ai-needs-closed-worlds/ /favicon.svg /llms.txt; do check "$page" "$(code "$SITE$page")" 200; done
 check "unknown page" "$(code "$SITE/no-such-page")" 404
+check "no second address" "$(curl -s -m 30 https://tomloughlin-site.tom-f-loughlin.workers.dev/ | grep -c '<app-home-page' || true)" 0
 check "www moves" "$(code https://www.tomloughlin.eu/)" 301
 check "new home page" "$(holds / '<app-home-page')" yes
 check "open to search engines" "$(curl -sI -m 30 "$SITE/" | grep -ci 'x-robots-tag' || true)" 0

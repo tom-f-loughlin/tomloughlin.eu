@@ -24,6 +24,7 @@ assert.deepEqual([settings.durable_objects.bindings, creates(settings)], [[count
 assert.deepEqual([settings.env.live.durable_objects.bindings, settings.env.live.migrations], [[{ ...counter, script_name: own.name }], []]);
 assert.deepEqual([own.durable_objects.bindings, creates(own), own.workers_dev, own.routes], [[counter], ['ChatCounter'], false, undefined]);
 assert.equal(settings.keep_vars, true);
+assert.equal(settings.env.live.workers_dev, false, 'the live site has one address: tomloughlin.eu');
 for (const { observability } of [settings, settings.env.live]) assert.deepEqual([observability.redact_query_string, observability.logs.invocation_logs], [true, false], 'addresses of visitors stay out of the logs');
 const ids = limits.flat().map((l) => l.namespace_id); assert.equal(new Set(ids).size, ids.length);
 console.log('All limit checks pass');

@@ -23,6 +23,8 @@
     // `wrangler deploy --env live` replaces tomloughlin.eu.
     "live": {
       "name": "tomloughlin-site",
+      // only on its own address: a workers.dev one would go round the protection set on tomloughlin.eu
+      "workers_dev": false,
       "vars": { "PASS_HOSTS": "tomloughlin.eu,www.tomloughlin.eu", "MIXPANEL_TOKEN": "c174b41bee6af765f8e2d560a82b44ac", "MIXPANEL_HOST": "https://api-eu.mixpanel.com" },
       "routes": [
         { "pattern": "tomloughlin.eu/*", "zone_name": "tomloughlin.eu" },
