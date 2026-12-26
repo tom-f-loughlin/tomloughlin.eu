@@ -11,6 +11,13 @@ describe('a message', () => {
   });
   it('reads a value as text, never as markup', () => { expect(partsOf('en', '{name}', { name: '<strong>x</strong>' })).toEqual([plain('<strong>x</strong>')]); });
   it('knows ICU apostrophes', () => { expect(textOf(partsOf('en', `the agent''s '{key}'`, {}))).toBe(`the agent's {key}`); });
+  it('keeps code and links whole inside bold words', () => {
+    const resolve = { code: 'resolve' };
+    expect(partsOf('en', '<strong>Call {resolve} now</strong>', { resolve })).toEqual([bold('Call '), resolve, bold(' now')]);
+  });
+  it('reads as plain text for titles and labels', () => {
+    expect(textOf([bold('Add. '), plain('Call '), { code: 'resolve' }, plain(' in '), { link: 'https://a2ui.org', label: 'A2UI' }])).toBe('Add. Call resolve in A2UI');
+  });
   it('stops at a missing value', () => { expect(() => partsOf('en', '{name}', {})).toThrow(); });
 });
 
