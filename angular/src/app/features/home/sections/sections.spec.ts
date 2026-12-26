@@ -166,7 +166,7 @@ it('the career part says out loud which skill was chosen', async () => {
 
 it('the jobs are on the page in the language of the reader, the first one open', async () => {
   const english = await render(Career), german = await render(Career, 'de');
-  expect(textsIn(english, '.job time')).toEqual(['2022 to now', '2023 to now', '2020 to 2022', '2019 to 2020', 'Retail', 'Data']);
+  expect(textsIn(english, '.job time')).toEqual(['2022 to now', '2023 to now', '2020 to 2022', '2019 to 2020', '2017 to 2019', '2015 to 2016']);
   expect(textsIn(german, '.job time').slice(0, 3)).toEqual(['2022–heute', '2023–heute', '2020–2022']);
   expect([...english.querySelectorAll('.job')].map((job) => job.classList.contains('open'))).toEqual([true, false, false, false, false, false]);
   expect(textIn(english, '#rp1 .tg')).toBe('Skills used: Privacy, Mobile');

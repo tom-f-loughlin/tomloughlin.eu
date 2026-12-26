@@ -16,7 +16,7 @@ export class Career {
   protected readonly jobs = JOBS.map((job) => ({ ...job, period: this.period(job.period), figure: job.figure && this.figure(job.figure), used: job.skills.map((skill) => this.skill(skill)).join(', '), marks: this.marks(job) }));
 
   private skill(skill: Skill): string { const key = SKILL_TEXT[skill]; return key ? this.text(key) : skill; }
-  private period(period: Period): string { return 'field' in period ? this.text(period.field) : this.text('home.career.period', { from: period.from, to: period.to ?? this.text('home.career.today') }); }
+  private period(period: Period): string { return this.text('home.career.period', { from: period.from, to: period.to ?? this.text('home.career.today') }); }
   private figure(figure: Figure): string { return 'key' in figure ? this.text(figure.key) : figure.value; }
   /** The places of its skills in the row of buttons, for stage.js. */
   private marks({ skills }: Job): string { return skills.map((skill) => SKILLS.indexOf(skill)).join(' '); }

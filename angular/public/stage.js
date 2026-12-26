@@ -686,7 +686,7 @@ const DO={agents:()=>open('agents'),brief:()=>open('brief'),log:()=>{X.log();ope
 addEventListener('click',e=>{const el=e.target.closest?.('[data-do]'),d=el?.dataset.do;if(d){if(el.href){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault()}$('menu').open=false;DO[d]()}});
 
 /* search and answers */
-const tab=id=>()=>$(id).click(),role=['Workday','Hysch','Bühler Group','Casenet','Kingfisher','Jumpshot'];
+const tab=id=>()=>$(id).click(),role=['Workday','Hysch','Bühler Group','Casenet','Jumpshot','Kingfisher'];
 const IT=[['How I help','section','services problem audit',()=>go('#start')],['Work','section','case studies projects',()=>go('#work')],['About','section','bio character card photo',()=>go('#about')],['Career','section','jobs experience cv work history',()=>go('#career')],['Method','section','agents process loop',()=>go('#method')],['Kind words','section','recommendations references testimonials',()=>go('#words')],['Writing','section','blog article ai needs closed worlds',()=>go('#writing')],['Contact','section','email phone hire talk',()=>go('#contact')],
  ['In 30 seconds','open','brief summary short cv recruiter',()=>DO.brief()],['Industrial case, 35,000+ configurations','work','buhler contract .net machines',tab('tab0')],['Retail case, 300+ stores','work','kingfisher offline web workers pwa screwfix',tab('tab1','#work')],['Healthcare case, +25% throughput','work','casenet rxjs state store',tab('tab2','#work')],
  ...role.map((n,i)=>[n,'role','job career',()=>X.job(i)]),...[...$('sk').children].map(b=>[b.textContent,'skill','who used experience',()=>{b.click();go('#sk')}]),

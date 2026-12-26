@@ -56,8 +56,11 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   assert.equal(text(p.$('clk')), 'Prague 12:00');
   await p.run(3000);
   const jobs = p.$$('#roles .job');
-  assert.deepEqual(jobs.map((j) => text(j.querySelector('b'))), ['Workday', 'Hysch', 'Bühler Group', 'Casenet', 'Kingfisher', 'Jumpshot']);
+  assert.deepEqual(jobs.map((j) => text(j.querySelector('b'))), ['Workday', 'Hysch', 'Bühler Group', 'Casenet', 'Jumpshot', 'Kingfisher']);
   for (const j of jobs) assert.ok(j.querySelectorAll('.jb li').length && /^Skills used: \w/.test(text(j.querySelector('.tg'))), `${text(j)}: no details`);
+  const roleLinks = p.$$('#sol [data-go^=r]');
+  assert.equal(roleLinks.length, 3);
+  for (const a of roleLinks) assert.ok(text(a).includes(text(p.$(a.getAttribute('data-go')).querySelector('b'))), `${text(a)}: opens another job`);
   const shown = () => p.$$('#roles .open').map((j) => text(j.querySelector('b')));
   assert.deepEqual(shown(), ['Workday']);
   p.$('r3').click();

@@ -2,8 +2,8 @@ import type { TextKey } from './content';
 
 /** The facts of the portfolio. Angular writes them into the page, and public/stage.js moves what is there. */
 export interface Service { readonly name: TextKey; readonly fit: TextKey; readonly summary: TextKey; readonly results: readonly TextKey[]; readonly proof: TextKey; readonly seeId: string; readonly seeLabel: TextKey; readonly before: TextKey; readonly after: TextKey }
-/** Years, without an end for a job of today. Older jobs name their field instead. */
-export type Period = { readonly from: string; readonly to?: string } | { readonly field: TextKey };
+/** Years, without an end for a job of today. */
+export type Period = { readonly from: string; readonly to?: string };
 /** The big number of a job. One with a word in it is a message. */
 export type Figure = { readonly value: string } | { readonly key: TextKey };
 export interface Job { readonly company: string; readonly role: TextKey; readonly period: Period; readonly figure?: Figure; readonly figureText?: TextKey; readonly motto?: TextKey; readonly points: readonly { readonly lead?: TextKey; readonly text: TextKey }[]; readonly skills: readonly Skill[] }
@@ -69,7 +69,7 @@ export const SERVICES: readonly Service[] = [
       "home.services.leadership.result.coaching"
     ],
     "proof": "home.services.leadership.proof",
-    "seeId": "r5",
+    "seeId": "r4",
     "seeLabel": "home.services.leadership.seeRole",
     "before": "home.services.leadership.before",
     "after": "home.services.leadership.after"
@@ -190,9 +190,27 @@ export const JOBS: readonly Job[] = [
     ]
   },
   {
+    "company": "Jumpshot",
+    "role": "home.career.jumpshot.role",
+    "period": { "from": "2017", "to": "2019" },
+    "figure": { "value": "4 → 14" },
+    "figureText": "home.career.jumpshot.figure.text",
+    "points": [
+      {
+        "text": "home.career.jumpshot.hydration"
+      },
+      {
+        "text": "home.career.jumpshot.validation"
+      }
+    ],
+    "skills": [
+      "RxJS"
+    ]
+  },
+  {
     "company": "Kingfisher",
     "role": "home.career.kingfisher.role",
-    "period": { "field": "home.work.tab.retail" },
+    "period": { "from": "2015", "to": "2016" },
     "figure": { "value": "300+" },
     "figureText": "home.career.kingfisher.figure.text",
     "points": [
@@ -206,24 +224,6 @@ export const JOBS: readonly Job[] = [
     "skills": [
       "Angular",
       "Offline sync"
-    ]
-  },
-  {
-    "company": "Jumpshot",
-    "role": "home.career.jumpshot.role",
-    "period": { "field": "home.career.jumpshot.field" },
-    "figure": { "value": "4 → 14" },
-    "figureText": "home.career.jumpshot.figure.text",
-    "points": [
-      {
-        "text": "home.career.jumpshot.hydration"
-      },
-      {
-        "text": "home.career.jumpshot.validation"
-      }
-    ],
-    "skills": [
-      "RxJS"
     ]
   }
 ];
