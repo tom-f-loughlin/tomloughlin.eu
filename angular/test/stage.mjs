@@ -262,6 +262,9 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   const p = await open('/', { settings: { chatEndpoint: '/api/chat', chatSaved: true }, calm: true, fetch: (...a) => answer(...a) });
   await p.run(3000);
   assert.match(text(p.$('tqN')), /saved for 30 days/, 'the notice');
+  // on a phone it steps aside for what is under it: the place and language, the case study buttons and the contact form
+  const cases = p.$('tabO').parentElement, aside = () => p.$('tqB').classList.contains('aside');
+  await p.show(cases); assert.ok(aside()); await p.show(p.$('contact')); p.hide(cases); assert.ok(aside(), 'the form is still there'); p.hide(p.$('contact')); assert.ok(!aside());
   p.$('tqB').click();
   const ask = async (words) => { p.$('tqI').value = words; submit(p, 'tqF'); await p.run(100); return text(p.$('tqL').lastChild); };
   assert.equal(await ask('  Where is he? '), 'He is in Prague.');
