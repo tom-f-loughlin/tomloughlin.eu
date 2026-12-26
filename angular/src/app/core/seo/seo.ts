@@ -36,6 +36,8 @@ export class Seo {
   private readonly document = inject(DOCUMENT);
 
   describe(page: PageSeo): void {
+    // nothing of the page before this one may stay
+    this.document.head.querySelectorAll('[data-seo], meta[name="robots"], meta[name="twitter:card"], meta[property^="og:"]').forEach((old) => old.remove());
     this.document.documentElement.lang = page.language;
     this.title.setTitle(page.title);
     this.name('description', page.description);
@@ -48,7 +50,6 @@ export class Seo {
     })) this.meta.updateTag({ property, content });
     this.name('twitter:card', 'summary_large_image');
 
-    this.document.head.querySelectorAll('[data-seo]').forEach((old) => old.remove());
     this.link('canonical', url);
     if (page.translated) {
       this.link('alternate', SITE.origin + page.path, 'x-default');

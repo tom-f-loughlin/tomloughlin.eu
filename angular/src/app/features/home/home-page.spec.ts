@@ -12,6 +12,7 @@ describe('the home page', () => {
     expect(page.querySelector('main ~ app-contact footer')?.id).toBe('contact');
     expect(textsIn(page, 'h1')).toEqual(['Tom Loughlin']);
   });
+  it.each(['thread', 'xr', 'fx', 'toast'])('has #%s for stage.js to draw in', async (id) => { expect((await render(HomePage)).querySelector(`#${id}`)).toBeTruthy(); });
   it('lets a keyboard skip to the content first', async () => {
     const page = await render(HomePage, 'de'), first = page.querySelector('a, button, input');
     expect(first?.getAttribute('href')).toBe('#main');

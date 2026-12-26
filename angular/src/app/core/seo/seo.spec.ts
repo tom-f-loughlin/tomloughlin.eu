@@ -76,3 +76,14 @@ it('keeps a page that is not listed out of search engines, and gives it no addre
   expect(linksOf(page, 'canonical')).toEqual([]);
   expect(linksOf(page, 'alternate')).toEqual([]);
 });
+
+describe('a listed and an unlisted page, one after the other', () => {
+  it('leaves nothing of the listed one', () => {
+    const page = describedBy(story, missing);
+    expect(contentOf(page, 'robots')).toEqual(['noindex']);
+    expect(contentOf(page, 'og:url')).toEqual([]);
+    expect(contentOf(page, 'twitter:card')).toEqual([]);
+    expect([...linksOf(page, 'canonical'), ...linksOf(page, 'alternate'), ...dataOf(page)]).toEqual([]);
+  });
+  it('lists the second one again', () => { expect(contentOf(describedBy(missing, story), 'robots')).toEqual([]); });
+});
