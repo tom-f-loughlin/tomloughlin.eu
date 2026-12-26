@@ -21,6 +21,6 @@ describe('the home page for search engines', () => {
 
 it('gives the game its own address, title and picture, in English only', async () => {
   const locale = await localeIn('en'), game = found(hockeyPage(locale)).seo, home = found(homePage(locale)).seo;
-  expect(game).toMatchObject({ listed: true, translated: false, path: '/hockey', image: { path: '/models/share.jpg' } });
+  expect(game).toMatchObject({ listed: true, translated: false, path: '/hockey', image: { path: '/models/share.jpg' }, data: [{ '@type': 'VideoGame' }] });
   expect(game.title).not.toBe(home.title);
 });

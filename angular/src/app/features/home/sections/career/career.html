@@ -1,3 +1,6 @@
 <section class="sec" id="career"><div class="wrap"><h2>{{ 'home.career.title.lead' | t }} <i>{{ 'home.career.title.emphasis' | t }}</i></h2><p class="lead">{{ 'home.career.intro' | t }}</p>
-<p class="skh" id="skT" aria-live="polite">{{ 'home.career.skill.prompt' | t }}</p><div class="sk" id="sk" role="group" aria-label="Skills"></div>
-<div class="jobs" id="roles"></div></div></section>
+<p class="skh" id="skT" aria-live="polite">{{ 'home.career.skill.prompt' | t }}</p><div class="sk" id="sk" role="group" aria-label="Skills">@for (skill of skills; track skill.name) {<button type="button" [attr.data-k]="$index" [attr.data-en]="skill.name" aria-pressed="false">{{ skill.text }}</button>}</div>
+<div class="jobs" id="roles">@for (job of jobs; track job.company) {<article class="job" [class.open]="$first" [attr.data-s]="job.marks"><h3><button type="button" [id]="'r' + $index" [attr.aria-expanded]="$first" [attr.aria-controls]="'rp' + $index"><b>{{ job.company }}</b><span>{{ job.role | t }}</span><time>{{ job.period }}</time><i aria-hidden="true"></i></button></h3>
+<div class="jb" [id]="'rp' + $index" role="region" [attr.aria-labelledby]="'r' + $index"><div>@if (job.figure) {<p class="n">{{ job.figure }}</p>}@if (job.figureText) {<p>{{ job.figureText | t }}</p>}@if (job.motto) {<p class="js">{{ job.motto | t }}</p>}</div>
+<div><ul>@for (point of job.points; track point.text) {<li>@if (point.lead) {<b>{{ point.lead | t }}</b>&ngsp;}{{ point.text | t }}</li>}</ul><p class="tg">{{ 'home.career.skill.used' | t }}: {{ job.used }}</p></div>
+@if ($first) {<ol class="flow" aria-label="How legacy code becomes AI-ready">@for (step of flow; track step.name) {<li><b>{{ step.name | t }}</b>{{ step.text | t }}</li>}</ol>}</div></article>}</div></div></section>

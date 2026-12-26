@@ -32,7 +32,7 @@ const SECTIONS: readonly Section[] = [
   { name: 'work', component: Work, hooks: 'work deck stg world fh lab caseO case0 dotsT dotsB case1 storesT storesB case2 rxT rxB wb tabO tab0 tab1 tab2' },
   { name: 'about', component: About, hooks: 'about card pic me d20 d20c d20t toon ph cap capT back' },
   { name: 'career', component: Career, hooks: 'career skT sk roles' },
-  { name: 'words', component: Words, hooks: 'words goo qW qs qM qBy qF qRail' },
+  { name: 'words', component: Words, hooks: 'words goo qW qs qM qBy qF qRail qAll' },
   { name: 'writing', component: Writing, hooks: 'writing ask rows res' },
   { name: 'contact', component: Contact, hooks: 'contact f fm fn fc ft fb mail mailb open copy line fmenu qc' },
   { name: 'search dialog', component: SearchDialog, hooks: 'pal pq pl' },
@@ -162,6 +162,30 @@ it('the career part says out loud which skill was chosen', async () => {
   const career = await render(Career);
   expect(textIn(career, '#skT[aria-live=polite]')).not.toBe('');
   expect(nameFor(one(career, '#sk[role=group]'))).toBe('Skills');
+});
+
+it('the jobs are on the page in the language of the reader, the first one open', async () => {
+  const english = await render(Career), german = await render(Career, 'de');
+  expect(textsIn(english, '.job time')).toEqual(['2022 to now', '2023 to now', '2020 to 2022', '2019 to 2020', 'Retail', 'Data']);
+  expect(textsIn(german, '.job time').slice(0, 3)).toEqual(['2022–heute', '2023–heute', '2020–2022']);
+  expect([...english.querySelectorAll('.job')].map((job) => job.classList.contains('open'))).toEqual([true, false, false, false, false, false]);
+  expect(textIn(english, '#rp1 .tg')).toBe('Skills used: Privacy, Mobile');
+  // stage.js finds the jobs of a skill by its place in the row
+  const names = textsIn(english, '#sk button');
+  for (const job of english.querySelectorAll('.job')) expect(textIn(job, '.tg')).toBe(`Skills used: ${(job.getAttribute('data-s') ?? '').split(' ').map((place) => names[Number(place)]).join(', ')}`);
+});
+
+it('every recommendation is on the page, with its best words marked', async () => {
+  const words = await render(Words);
+  expect(textsIn(words, '#qAll figure')).toHaveLength(7);
+  expect(textsIn(words, '#qAll mark').every((mark) => mark.length > 20)).toBe(true);
+  expect(textIn(words, '#qM')).toBe('“His exceptional drive and architectural vision make him a standout engineer.”');
+});
+
+it('every service is on the page, and the first one shows', async () => {
+  const services = await render(Services);
+  expect(textsIn(services, '#ask1 button')).toHaveLength(4);
+  expect([...services.querySelectorAll('.solin')].map((panel) => panel.hasAttribute('hidden'))).toEqual([false, true, true, true]);
 });
 
 it('the kind words can be shown in full', async () => {

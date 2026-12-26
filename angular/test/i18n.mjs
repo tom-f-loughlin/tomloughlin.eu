@@ -17,7 +17,7 @@ const words = (message) => new IntlMessageFormat(message.replaceAll(', number}',
 
 for (const language of LANGUAGES.filter((l) => l !== DEFAULT_LANGUAGE)) {
   const here = messages(language), { text, named } = stageMessages(stage, english, here);
-  assert.ok(Object.keys(text).length > 100 && Object.keys(named).length > 5, `${language}: almost nothing for stage.js`);
+  assert.ok(Object.keys(text).length > 50 && Object.keys(named).length > 4, `${language}: almost nothing for stage.js`);
   for (const [from, to] of Object.entries(text)) assert.ok(Object.keys(english).some((key) => words(english[key]) === from && words(here[key]) === to), `${language}: "${from}" is not in the language file`);
   for (const [key, message] of Object.entries(named)) assert.equal(message, words(here[key]), `${language}: ${key}`);
 }

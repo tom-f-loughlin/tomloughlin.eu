@@ -11,6 +11,7 @@ export const ARGUMENTS = {
   'home.hero.place.home': ['place'],
   'home.hero.place.distance': ['place', 'distance'],
   'home.hero.place.distanceOnly': ['distance'],
+  'home.career.period': ['from', 'to'],
   'article.closedWorlds.intro.registry': ['resolve'],
   'article.closedWorlds.intro.contract.samples': ['resolve'],
   'article.closedWorlds.table.add': ['resolve'],

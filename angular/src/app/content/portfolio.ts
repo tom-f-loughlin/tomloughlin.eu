@@ -1,8 +1,12 @@
 import type { TextKey } from './content';
 
-/** The facts of the portfolio. Angular renders them, and the stage script animates the same data. */
+/** The facts of the portfolio. Angular writes them into the page, and public/stage.js moves what is there. */
 export interface Service { readonly name: TextKey; readonly fit: TextKey; readonly summary: TextKey; readonly results: readonly TextKey[]; readonly proof: TextKey; readonly seeId: string; readonly seeLabel: TextKey; readonly before: TextKey; readonly after: TextKey }
-export interface Job { readonly company: string; readonly role: TextKey; readonly period: string; readonly figure?: string; readonly figureText?: TextKey; readonly motto?: TextKey; readonly points: readonly { readonly lead?: TextKey; readonly text: TextKey }[]; readonly skills: readonly Skill[] }
+/** Years, without an end for a job of today. Older jobs name their field instead. */
+export type Period = { readonly from: string; readonly to?: string } | { readonly field: TextKey };
+/** The big number of a job. One with a word in it is a message. */
+export type Figure = { readonly value: string } | { readonly key: TextKey };
+export interface Job { readonly company: string; readonly role: TextKey; readonly period: Period; readonly figure?: Figure; readonly figureText?: TextKey; readonly motto?: TextKey; readonly points: readonly { readonly lead?: TextKey; readonly text: TextKey }[]; readonly skills: readonly Skill[] }
 /** Said by real people, so these stay in the language they were written in. */
 export interface Quote { readonly person: string; readonly role: string; readonly highlight: string; readonly full: string }
 
@@ -18,6 +22,11 @@ export const SKILLS = [
   "Leadership"
 ] as const;
 export type Skill = (typeof SKILLS)[number];
+/** Skills that have a word in each language. Angular and RxJS are names. */
+export const SKILL_TEXT: Readonly<Partial<Record<Skill, TextKey>>> = {
+  'Offline sync': 'home.career.skill.offlineSync', 'Typed contracts': 'home.career.skill.typedContracts', 'Performance': 'home.career.skill.performance', 'Privacy': 'home.career.skill.privacy',
+  'Mobile': 'home.career.skill.mobile', 'Agent tooling': 'home.career.skill.agentTooling', 'Leadership': 'home.career.skill.leadership',
+};
 
 export const SERVICES: readonly Service[] = [
   {
@@ -86,8 +95,8 @@ export const JOBS: readonly Job[] = [
   {
     "company": "Workday",
     "role": "home.career.workday.role",
-    "period": "2022 to now",
-    "figure": "~3 weeks",
+    "period": { "from": "2022" },
+    "figure": { "key": "home.career.workday.figure.value" },
     "figureText": "home.career.workday.figure.text",
     "points": [
       {
@@ -121,7 +130,7 @@ export const JOBS: readonly Job[] = [
   {
     "company": "Hysch",
     "role": "home.career.hysch.role",
-    "period": "2023 to now",
+    "period": { "from": "2023" },
     "motto": "home.career.hysch.motto",
     "points": [
       {
@@ -139,8 +148,8 @@ export const JOBS: readonly Job[] = [
   {
     "company": "Bühler Group",
     "role": "home.career.buhler.role",
-    "period": "2020 to 2022",
-    "figure": "+45%",
+    "period": { "from": "2020", "to": "2022" },
+    "figure": { "value": "+45%" },
     "figureText": "home.career.buhler.figure.text",
     "points": [
       {
@@ -162,8 +171,8 @@ export const JOBS: readonly Job[] = [
   {
     "company": "Casenet",
     "role": "home.career.casenet.role",
-    "period": "2019 to 2020",
-    "figure": "+25%",
+    "period": { "from": "2019", "to": "2020" },
+    "figure": { "value": "+25%" },
     "figureText": "home.career.casenet.figure.text",
     "points": [
       {
@@ -183,8 +192,8 @@ export const JOBS: readonly Job[] = [
   {
     "company": "Kingfisher",
     "role": "home.career.kingfisher.role",
-    "period": "Retail",
-    "figure": "300+",
+    "period": { "field": "home.work.tab.retail" },
+    "figure": { "value": "300+" },
     "figureText": "home.career.kingfisher.figure.text",
     "points": [
       {
@@ -202,8 +211,8 @@ export const JOBS: readonly Job[] = [
   {
     "company": "Jumpshot",
     "role": "home.career.jumpshot.role",
-    "period": "Data",
-    "figure": "4 → 14",
+    "period": { "field": "home.career.jumpshot.field" },
+    "figure": { "value": "4 → 14" },
     "figureText": "home.career.jumpshot.figure.text",
     "points": [
       {

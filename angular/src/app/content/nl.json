@@ -174,6 +174,7 @@
   "home.career.title.emphasis": "Eén lijn in het werk.",
   "home.career.intro": "Alle functies staan hieronder. Tik er een aan om te openen.",
   "home.career.today": "nu",
+  "home.career.period": "{from}–{to}",
   "home.career.skill.prompt": "Zoek je een vaardigheid? Tik erop om te zien waar ik die gebruikte.",
   "home.career.skill.used": "Gebruikte vaardigheden",
   "home.career.skill.offlineSync": "Offline sync",

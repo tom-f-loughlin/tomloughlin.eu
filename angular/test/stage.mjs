@@ -49,7 +49,7 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   p.close();
 }
 
-// the lists that stage.js fills
+// the lists that stage.js moves
 {
   const p = await open('/');
   assert.equal(text(p.$('hi')), 'Hello, Czechia');
@@ -182,10 +182,7 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   await p.run(3000);
   assert.deepEqual(p.requests.map((r) => r.url), ['/i18n/home-de.json']);
   assert.equal(p.document.documentElement.lang, 'de');
-  const used = german.named['home.career.skill.used'], today = german.named['home.career.today'];
-  assert.ok(used !== 'Skills used' && today !== 'now');
-  assert.ok(p.$$('#roles .tg').every((e) => text(e).startsWith(`${used}: `)));
-  assert.equal(text(p.document.querySelector('#roles time')), `2022–${today}`);
+  assert.equal(text(p.document.querySelector('#roles time')), '2022–heute');
   p.$$('#sk button')[0].click();
   await p.run(50);
   assert.equal(text(p.$('skT')), 'Angular: Bühler Group, Casenet und Kingfisher');
@@ -195,13 +192,13 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   assert.equal(text(p.$('d20t')), german.text['Roll me'], 'a text written later is translated too');
   const w = p.document.createTreeWalker(p.document.body, 4), english = [];
   // the same parts that stage.js leaves in English
-  while (w.nextNode()) { const t = text(w.currentNode), to = german.text[t]; if (to && to !== t && !w.currentNode.parentElement.closest('script,style,code,pre,#copy0,#tqL,#agents,#log,#rink,#qM,#qBy')) english.push(t); }
+  while (w.nextNode()) { const t = text(w.currentNode), to = german.text[t]; if (to && to !== t && !w.currentNode.parentElement.closest('script,style,code,pre,#copy0,#tqL,#agents,#log,#rink,#qM,#qBy,#qAll')) english.push(t); }
   assert.deepEqual(english, [], 'still English on the German page');
   clean(p, 'German');
   p.close();
   const offline = await open('/de');
   await offline.run(3000);
-  assert.match(text(offline.document.querySelector('#roles .tg')), /^Skills used: /, 'without the words it stays English, and works');
+  assert.equal(text(offline.document.querySelector('#roles time')), '2022–heute', 'what is on the page stays German without the words, and works');
   clean(offline, 'German without its words');
   offline.close();
 }
