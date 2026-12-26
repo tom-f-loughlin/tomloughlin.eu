@@ -7,7 +7,7 @@ import { open } from './browser.mjs';
 
 process.env.TZ = 'Europe/Prague';
 const source = fs.readFileSync(new URL('../public/stage.js', import.meta.url), 'utf8');
-const files = async (url) => (fs.existsSync(OUT + url) ? new Response(fs.readFileSync(OUT + url)) : new Response(null, { status: 404 }));
+const files = async (address) => { const file = OUT + address.split('?')[0]; return fs.existsSync(file) ? new Response(fs.readFileSync(file)) : new Response(null, { status: 404 }); };
 const text = (e) => e.textContent.replace(/\s+/g, ' ').trim();
 const clean = (p, where) => { assert.deepEqual(p.errors.map((e) => e.stack ?? e), [], `${where}: script errors`); assert.deepEqual([...p.missing], [], `${where}: stage.js looked for elements that are not there`); };
 const type = (p, id, value, event = 'input') => { p.$(id).value = value; p.$(id).dispatchEvent(new p.window.Event(event, { bubbles: true })); };
@@ -193,7 +193,7 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   const german = JSON.parse(fs.readFileSync(`${OUT}/i18n/home-de.json`, 'utf8'));
   const p = await open('/de', { fetch: files });
   await p.run(3000);
-  assert.deepEqual(p.requests.map((r) => r.url), ['/i18n/home-de.json']);
+  assert.equal(p.requests.length, 1); assert.match(p.requests[0].url, /^\/i18n\/home-de\.json\?v=[0-9a-f]{10}$/);
   assert.equal(p.document.documentElement.lang, 'de');
   assert.equal(text(p.document.querySelector('#roles time')), '2022–heute');
   p.$$('#sk button')[0].click();

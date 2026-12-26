@@ -9,20 +9,25 @@ const OUT = 'dist/site/browser';
 // the esbuild that Angular itself brings, so there is no second copy to keep up to date
 const { transformSync } = createRequire(import.meta.resolve('@angular/build'))('esbuild');
 
+const hash = (content) => createHash('sha256').update(content).digest('hex').slice(0, 10);
+
 /** Gives a script a name made from its content, so browsers may keep it for a year. A changed script gets a new name. */
 const named = (file, change = (code) => code) => {
   const at = path.join(OUT, file), code = change(fs.readFileSync(at, 'utf8'));
-  const name = file.replace('.js', `-${createHash('sha256').update(code).digest('hex').slice(0, 10)}.js`);
+  const name = file.replace('.js', `-${hash(code)}.js`);
   fs.writeFileSync(path.join(OUT, name), code);
   fs.rmSync(at);
   return name;
 };
 // d3-lite.js and hockey3d.js arrive minified
 const game = named('hockey3d.js'), d3 = named('d3-lite.js');
+// the words of stage.js, all languages together: new words get a new address, so a browser never mixes an old file with a new script
+const words = hash(fs.readdirSync(path.join(OUT, 'i18n')).sort().map((f) => fs.readFileSync(path.join(OUT, 'i18n', f), 'utf8')).join());
 const stage = named('stage.js', (code) => {
   if (!code.includes("import('./hockey3d.js')")) throw new Error('stage.js no longer loads the game.');
+  if (!code.includes("+'.json')")) throw new Error('stage.js no longer loads its words.');
   // short lines, because the error report names the line
-  return transformSync(code.replace("'./hockey3d.js'", `'./${game}'`), { minify: true, charset: 'utf8', lineLimit: 500 }).code;
+  return transformSync(code.replace("'./hockey3d.js'", `'./${game}'`).replace("+'.json')", `+'.json?v=${words}')`), { minify: true, charset: 'utf8', lineLimit: 500 }).code;
 });
 
 const files = fs.readdirSync(OUT, { recursive: true }).map(String);

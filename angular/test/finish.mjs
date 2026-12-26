@@ -17,7 +17,7 @@ const HOME = '<app-home-page><h1>Hi</h1></app-home-page>';
 const build = {
   'index.html': page({ body: HOME }), 'de/index.html': page({ body: HOME, head: LINKS('/de') }), 'de/writing/a/index.html': page({ head: LINKS('/de/writing/a') }), '404.html': page({ head: '' }), 'index.csr.html': '<html>empty shell</html>',
   'styles-AB12.css': 'b{color:red}', 'main-AB12.js': 'x', 'chunk-AB.js': 'x', 'polyfills-AB.js': 'x', 'keep.js': 'mine', 'fonts/a.woff2': 'font',
-  'd3-lite.js': 'var d3={};', 'hockey3d.js': 'export const make=()=>1;', 'stage.js': "(() => {\n  // a remark\n  const longName = 'Bühler';\n  import('./hockey3d.js').then((m) => m.make(longName));\n})();\n",
+  'd3-lite.js': 'var d3={};', 'hockey3d.js': 'export const make=()=>1;', 'stage.js': "(() => {\n  // a remark\n  const longName = 'Bühler';\n  import('./hockey3d.js').then((m) => m.make(longName));\n  fetch('/i18n/home-'+longName+'.json');\n})();\n", 'i18n/home-de.json': '{}',
 };
 let nth = 0;
 /** Writes the build with some files changed (null leaves one out) and runs the tool in it. */
@@ -43,8 +43,12 @@ assert.doesNotMatch(r.read(stage), /a remark|longName|\/hockey3d\.js/); assert.m
 const other = finish({ 'hockey3d.js': 'export const make=()=>2;' });
 assert.ok(!other.files.includes(game) && !other.files.includes(stage) && other.files.includes(d3), 'a new game gives new names to the game and to stage.js only');
 
+const said = finish({ 'i18n/home-de.json': '{"a":"b"}' });
+assert.ok(!said.files.includes(stage) && said.files.includes(game), 'new words give stage.js a new name, because it asks for them by a new address');
+assert.match(r.read(stage), /\.json\?v=[0-9a-f]{10}/); stops({ 'stage.js': "import('./hockey3d.js')" }, /no longer loads its words/);
+
 // addresses without a slash at the end, and nothing of Angular left
-assert.deepEqual(r.files, ['404.html', d3, 'de', 'de.html', 'de/writing', 'de/writing/a.html', 'fonts', 'fonts/a.woff2', game, 'index.html', 'keep.js', 'sitemap.xml', stage].sort());
+assert.deepEqual(r.files, ['404.html', d3, 'de', 'de.html', 'de/writing', 'de/writing/a.html', 'fonts', 'fonts/a.woff2', game, 'i18n', 'i18n/home-de.json', 'index.html', 'keep.js', 'sitemap.xml', stage].sort());
 assert.ok(!fs.existsSync(path.join(r.cwd, 'dist/site/server')));
 for (const f of ['index.html', 'de.html', 'de/writing/a.html', '404.html']) {
   const html = r.read(f);
