@@ -20,4 +20,29 @@ assert.equal(await record({ name: 'B', kind: 'search', path: '/' }, { ...env, MI
 seenReset: { const n = mails().length; await notify({ name: 'R', kind: 'training', path: '/', said: { for: 'Acme', task: 'hiring', role: 'Architect', range: '' } }, env); assert.match(mails()[n].body.text, /Works for: Acme\nTask: hiring\nRole: Architect\n/); }
 const before = events().length; for (let i = 0; i < 40; i++) await handle(new Request('https://site.test/api/agent-visit?agent=flood' + i), env); assert.ok(events().length - before <= 20, 'a flood of hello calls is capped');
 assert.equal((await handle(new Request('https://site.test/api/agent-visit', { method: 'DELETE' }), env)).status, 405);
+
+// each name wins over the shorter one inside it
+for (const [ua, name, kind] of [['ChatGPT-User/1.0', 'ChatGPT', 'person'], ['Claude-SearchBot', 'Claude search', 'search'], ['CLAUDEBOT', 'Anthropic training', 'training'], ['Applebot-Extended', 'Apple', 'training'], ['Applebot/0.1', 'Apple search', 'search engine']]) assert.deepEqual([findAgent(ua).name, findAgent(ua).kind], [name, kind]);
+// six hours to the millisecond, for each agent on its own; the clock is a parameter
+const HOURS6 = 6 * 3600000, T0 = Date.UTC(2026, 5, 15), mail = (name, at) => notify({ name, kind: 'search', path: '/' }, env, at);
+assert.deepEqual([await mail('C', T0), await mail('D', T0), await mail('C', T0 + HOURS6 - 1), await mail('C', T0 + HOURS6)], ['sent', 'sent', 'skipped', 'sent']);
+// a service that is down never breaks a page, and Mixpanel does not stop the email
+const working = globalThis.fetch, errors = console.error; console.error = () => {};
+globalThis.fetch = async () => { throw new Error('down'); }; assert.equal(await mail('E', T0), 'failed'); p = null; watch(visit('PerplexityBot'), env, wait); await p;
+globalThis.fetch = async (url, init) => { if (String(url).includes('mixpanel')) throw new Error('down'); return working(url, init); };
+const count = mails().length; watch(visit('PerplexityBot'), env, wait); await p; assert.equal(mails().length, count + 1); globalThis.fetch = working; console.error = errors;
+ok = false; assert.equal(await record({ name: 'F', kind: 'search', path: '/' }, env), 'failed'); ok = true;
+// only the path is noted: no query, no strange signs, no more than 120 letters
+watch(visit('bingbot', '/a%3Cb%3E?email=jo@acme.com'), env, wait); await p; assert.equal(events().at(-1).body[0].properties.path, '/a3Cb3E'); assert.doesNotMatch(JSON.stringify(events().at(-1)), /acme/);
+watch(visit('bingbot', '/' + 'x'.repeat(500)), env, wait); await p; assert.equal(events().at(-1).body[0].properties.path.length, 120);
+// what an agent says about itself: Mixpanel hears only that it gave a reason, the words go in the email
+await record({ name: 'G', kind: 'hello', path: '/', said: { for: 'Acme', task: '', role: '', range: '90k' } }, env); const g = events().at(-1).body[0].properties;
+assert.deepEqual([g.gave_employer, g.gave_reason, g.is_recruiting], [true, false, true]); assert.doesNotMatch(JSON.stringify(g), /Acme|90k/);
+// a new budget after ten minutes, and always a polite answer
+const real = Date.now, later = real() + 600001, hello = (query, init) => handle(new Request('https://site.test/api/agent-visit' + query, init), env); Date.now = () => later;
+let r = await hello('?agent=' + 'n'.repeat(200)); assert.equal(events().at(-1).body[0].properties.agent.length, 60); assert.equal(r.status, 200); assert.match(await r.text(), /llms\.txt/); assert.equal(r.headers.get('cache-control'), 'no-store');
+await hello('', { headers: { 'user-agent': 'GPTBot/1.0' } }); assert.equal(events().at(-1).body[0].properties.agent, 'OpenAI training'); await hello(''); assert.equal(events().at(-1).body[0].properties.agent, 'Unnamed agent');
+await hello('?source=page&agent=fake', { method: 'POST' }); assert.deepEqual([events().at(-1).body[0].properties.agent, events().at(-1).body[0].properties.kind], ['Automated browser', 'page']);
+for (let i = 0; i < 30; i++) r = await hello('?agent=x'); assert.equal(r.status, 200, 'still polite when the budget is used'); Date.now = real;
+assert.equal((await hello('', { method: 'HEAD' })).headers.get('allow'), 'GET, POST');
 console.log('All agent checks pass');
