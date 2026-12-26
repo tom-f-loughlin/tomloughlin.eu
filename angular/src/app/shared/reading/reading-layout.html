@@ -1,0 +1,15 @@
+<app-language-bar [path]="reading().path" />
+<main id="main" tabindex="-1" [style.--tint]="tint()">
+  <header class="hero">
+    <a class="back" [href]="reading().back.href">{{ reading().back.label }}</a>
+    <p class="eyebrow"><ng-content select="[eyebrow]" /></p>
+    <h1>{{ reading().title }}</h1>
+    <p class="summary">{{ reading().summary }}</p>
+    <ng-content select="[facts]" />
+  </header>
+  <ng-content />
+</main>
+<footer class="footer">
+  <ul class="tag-list">@for (tag of reading().tags; track tag) {<li class="pill">{{ tag }}</li>}</ul>
+  <a class="cta" [href]="reading().contact.href">{{ reading().contact.label }}</a>
+</footer>

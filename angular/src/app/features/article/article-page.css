@@ -1,0 +1,38 @@
+/* Article: text, code and table. */
+.code pre{margin:0;overflow-x:auto}
+.table{overflow-x:auto}
+.table table{width:100%;border-collapse:collapse}
+.table :is(th,td){text-align:left;vertical-align:top;border-top:1px solid}
+code{font-family:var(--font-mono)}
+.article{box-sizing:border-box;max-width:none;padding:clamp(48px,6vw,88px) var(--side);font-size:clamp(17px,1.4vw,19px);line-height:1.68}
+.article>:is(p,ul,blockquote){max-width:66ch}
+.article>:is(p,ul){margin:0 0 20px}
+.article ul{padding:0;list-style:none}
+.article li{position:relative;margin:0;padding-left:24px}
+.article li+li{margin-top:10px}
+.article li::before{content:"";position:absolute;left:2px;top:.68em;width:7px;height:7px;border-radius:50%;background:var(--navy)}
+.article strong{font-weight:600}
+.article a{color:var(--navy);font-weight:550;text-decoration-color:#c9953f;text-decoration-thickness:2px}
+.article h2{max-width:20ch;margin:56px 0 18px;font-size:clamp(26px,2.7vw,36px);font-weight:600;line-height:1.12;letter-spacing:-.035em;word-spacing:0;text-wrap:balance}
+.article code{font-size:.88em;letter-spacing:0;hyphens:none}
+.article :is(p,li,td) code{padding:.12em .36em;border-radius:6px;background:#06142e12;overflow-wrap:anywhere}
+.code{margin:8px 0 30px}
+.code figcaption{margin:0 0 8px;color:var(--soft);font-size:15px;font-weight:400}
+.code pre{padding:22px 24px;border-radius:20px;background:var(--navy);color:var(--white);line-height:1.6}
+.code code{font-size:14.5px}
+.table{margin:8px 0 30px}
+.table table{min-width:560px;font-size:16px;line-height:1.5}
+.table :is(th,td){padding:14px 18px 14px 0;border-color:#06142e2e;hyphens:none}
+.table thead th{padding-top:0;border:0;color:var(--soft);font-size:15px;font-weight:400}
+.table tbody th{font-weight:600}
+.article blockquote{margin:44px 0 0;padding:26px 0 0;border:0;border-top:2px solid #c9953f;font-size:clamp(21px,2vw,27px);line-height:1.36;letter-spacing:-.022em}
+@media(min-width:1000px){
+/* headings hang in the left column; height 0 keeps the text beside them evenly spaced */
+.article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);column-gap:clamp(24px,5vw,72px)}
+.article>*{grid-column:2}
+.article>h2{grid-column:1;height:0;margin:64px 0 0}
+.article>h2+*{margin-top:64px}
+}
+@media(max-width:760px){
+.code pre{padding:18px;border-radius:16px}
+}

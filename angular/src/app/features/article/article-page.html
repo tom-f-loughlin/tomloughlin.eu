@@ -1,0 +1,27 @@
+@let page = view();
+<app-reading-layout [reading]="page.reading">
+  <ng-container ngProjectAs="[eyebrow]">{{ page.publishedLabel }} <time [attr.datetime]="page.published">{{ page.date }}</time></ng-container>
+  <article class="article">
+    @for (block of page.blocks; track $index) {
+      @switch (block.kind) {
+        @case ('paragraph') {<p><app-rich-text [parts]="block.text" /></p>}
+        @case ('heading') {<h2>{{ block.text }}</h2>}
+        @case ('quote') {<blockquote><app-rich-text [parts]="block.text" /></blockquote>}
+        @case ('list') {<ul>@for (item of block.items; track $index) {<li><app-rich-text [parts]="item" /></li>}</ul>}
+        @case ('code') {<figure class="code"><figcaption>{{ block.language }}</figcaption><pre tabindex="0"><code>{{ block.code }}</code></pre></figure>}
+        @case ('table') {
+          <div class="table" tabindex="0">
+            <table>
+              <thead><tr>@for (cell of block.head; track $index) {<th scope="col">{{ cell }}</th>}</tr></thead>
+              <tbody>
+                @for (row of block.rows; track $index) {
+                  <tr><th scope="row">{{ row.name }}</th>@for (cell of row.cells; track $index) {<td><app-rich-text [parts]="cell" /></td>}</tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    }
+  </article>
+</app-reading-layout>

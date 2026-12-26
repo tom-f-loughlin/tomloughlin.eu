@@ -1,0 +1,38 @@
+{
+  // `wrangler deploy` goes to a preview: its own name, no real address, hidden from search engines, no tracking.
+  "name": "tomloughlin-preview",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./dist/site/browser", "binding": "ASSETS", "run_worker_first": true, "html_handling": "drop-trailing-slash" },
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  // the exact count of chat questions, one counter for each visitor
+  "durable_objects": { "bindings": [{ "name": "CHAT_COUNTERS", "class_name": "ChatCounter" }] },
+  "migrations": [{ "tag": "chat-counter", "new_sqlite_classes": ["ChatCounter"] }],
+  // soft limits, in requests a minute: hello notes for everyone together, key tries for each visitor. The id must be unique in the account.
+  "ratelimits": [
+    { "name": "HELLO_LIMIT", "namespace_id": "7102", "simple": { "limit": 5, "period": 60 } },
+    { "name": "KEY_LIMIT", "namespace_id": "7103", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "env": {
+    // `wrangler deploy --env live` replaces tomloughlin.eu.
+    "live": {
+      "name": "tomloughlin-site",
+      "keep_vars": true,
+      "vars": { "PASS_HOSTS": "tomloughlin.eu,www.tomloughlin.eu", "MIXPANEL_TOKEN": "c174b41bee6af765f8e2d560a82b44ac", "MIXPANEL_HOST": "https://api-eu.mixpanel.com" },
+      "routes": [
+        { "pattern": "tomloughlin.eu/*", "zone_name": "tomloughlin.eu" },
+        { "pattern": "www.tomloughlin.eu/*", "zone_name": "tomloughlin.eu" }
+      ],
+      "ai": { "binding": "AI" },
+      "durable_objects": { "bindings": [{ "name": "CHAT_COUNTERS", "class_name": "ChatCounter" }] },
+      "ratelimits": [
+        { "name": "HELLO_LIMIT", "namespace_id": "7202", "simple": { "limit": 5, "period": 60 } },
+        { "name": "KEY_LIMIT", "namespace_id": "7203", "simple": { "limit": 30, "period": 60 } }
+      ],
+      "triggers": { "crons": ["17 3 * * *"] },
+      "observability": { "enabled": true }
+    }
+  }
+}
