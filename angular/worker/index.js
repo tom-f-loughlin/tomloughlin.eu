@@ -1,6 +1,7 @@
 // Serves the finished pages, answers the chat and notes AI agent visits.
 import { handle, watch, mixpanelHost, mixpanelToken } from './agent-visit.js';
 import { chat, isOn } from './chat.js';
+export { ChatCounter } from './chat-counter.js';
 import { purge, questions } from './chat-log.js';
 import { DEFAULT_LANGUAGE, isLanguage } from '../src/app/content/languages.ts';
 import { SITE } from '../src/app/content/site.ts';

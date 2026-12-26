@@ -2,14 +2,14 @@
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.js';
-import { limiter } from './limiter.mjs';
+import { counters, limiter } from './limiter.mjs';
 import { askerOf, guess, hide, maySave, purge, questions, save } from '../worker/chat-log.js';
 const sql = new DatabaseSync(':memory:');
 const database = sql => ({ prepare(q) { let v = []; const me = { bind(...a) { v = a; return me; }, async run() { sql.prepare(q).run(...v); return {}; }, async all() { return { results: sql.prepare(q).all(...v) }; } }; return me; } }), DB = database(sql);
 const sent = []; globalThis.fetch = async (u, i) => { sent.push({ url: String(u), body: i?.body && JSON.parse(i.body) }); return { ok: true }; };
 const KEY = 'a-long-test-key-123456', page = "<script>const SITE={chatEndpoint:'',chatSaved:false}</script>";
 let sorted = 'hiring|yes', reply = 'Use the contact form.';
-const env = { DB, CHAT_LIMIT: limiter(5), KEY_LIMIT: limiter(30), CHAT_KEY: KEY, PASS_HOSTS: 'tomloughlin.eu', MIXPANEL_TOKEN: 'abcdef0123456789abcdef0123456789', AI: { run: async (m, o) => { if (o.messages[0].content.startsWith('Sort')) return { response: sorted }; if (reply === null) throw new Error('5028: gone'); return { response: reply }; } }, ASSETS: { fetch: async r => new URL(r.url).pathname === '/' ? new Response(page) : new Response('facts') } };
+const env = { DB, CHAT_COUNTERS: counters(), KEY_LIMIT: limiter(30), CHAT_KEY: KEY, PASS_HOSTS: 'tomloughlin.eu', MIXPANEL_TOKEN: 'abcdef0123456789abcdef0123456789', AI: { run: async (m, o) => { if (o.messages[0].content.startsWith('Sort')) return { response: sorted }; if (reply === null) throw new Error('5028: gone'); return { response: reply }; } }, ASSETS: { fetch: async r => new URL(r.url).pathname === '/' ? new Response(page) : new Response('facts') } };
 let jobs = [], ip = 1; const ctx = { waitUntil: p => jobs.push(p) }, site = 'https://tomloughlin.eu';
 const ask = async (q, { headers = {}, body = {}, e = env } = {}) => { const r = await worker.fetch(new Request(site + '/api/chat', { method: 'POST', headers: { 'cf-connecting-ip': '10.0.0.' + ip++, 'user-agent': 'Mozilla/5.0 Chrome/159', ...headers }, body: JSON.stringify({ messages: [{ role: 'user', content: q }], notice: true, ...body }) }), e, ctx); await Promise.all(jobs); jobs = []; return r; };
 const rows = () => { try { return sql.prepare('SELECT * FROM chat ORDER BY at, rowid').all(); } catch { return []; } };

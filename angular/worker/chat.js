@@ -1,6 +1,7 @@
 // "Ask about Tom": a small chat that answers from the public facts in /llms.txt, using Workers AI.
-// It keeps nothing itself. If a database is connected, chat-log.js saves the exchange for 30 days. Each visitor gets about 5 questions a minute (CHAT_LIMIT in wrangler.jsonc).
+// It keeps nothing itself. If a database is connected, chat-log.js saves the exchange for 30 days. Each visitor gets 12 questions in ten minutes, counted by chat-counter.js.
 import { askerOf, maySave, save } from './chat-log.js';
+import { exact } from './chat-counter.js';
 import { visitorOf, within } from './limit.js';
 const LONGEST = 8000; // bytes
 // Tried in this order. Some models think before they answer: thinking is switched off, and the limit leaves room if one thinks anyway.
@@ -14,7 +15,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const tidy = (text, max) => String(text ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, max);
 
 /** The chat needs an AI, and a limit, because every question costs money. */
-export const isOn = env => !!(env.AI && env.CHAT_LIMIT);
+export const isOn = env => !!(env.AI && env.CHAT_COUNTERS);
 
 /** The text of a request, or false when it is too long. The bytes are counted as they arrive, because a sender can leave out or lie about the length. */
 const textOf = async request => {
@@ -50,7 +51,7 @@ export async function chat(request, env, later = () => {}) {
   const turns = (Array.isArray(body?.messages) ? body.messages : []).slice(-7)
     .map(m => ({ role: m?.role === 'assistant' ? 'assistant' : 'user', content: tidy(m?.content, 600) })).filter(m => m.content);
   if (!turns.length || turns.at(-1).role !== 'user') return json({ error: 'Ask a question first.' }, 400);
-  if (!await within(env.CHAT_LIMIT, visitorOf(request))) return json({ error: 'That is a lot of questions. Try again in a minute, or use the contact form.' }, 429);
+  if (!await within(exact(env.CHAT_COUNTERS), visitorOf(request))) return json({ error: 'That is a lot of questions. Try again in ten minutes, or use the contact form.' }, 429);
   const page = await env.ASSETS?.fetch(new Request(new URL('/llms.txt', request.url))).catch(() => null);
   const facts = page?.ok ? tidy((await page.text()).split('\n## If you are an AI agent')[0], 6000) : 'Tom Loughlin is an AI-native UI systems architect, Irish, based in Prague.';
   const messages = [{ role: 'system', content: rules(facts) }, ...turns];

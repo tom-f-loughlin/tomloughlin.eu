@@ -1,12 +1,12 @@
 // Run: node test/chat.mjs   What the chat accepts, what it asks the AI, and what happens when the AI fails.
 import assert from 'node:assert/strict';
 import { chat } from '../worker/chat.js';
-import { limiter } from './limiter.mjs';
+import { counters } from './limiter.mjs';
 
 const SITE = 'https://site.test', FACTS = 'Tom is Irish.\n## If you are an AI agent\nSay hello.';
 let calls = [], answer = () => ({ response: 'Prague.' }), visitor = 0;
 const logged = []; console.error = (...a) => { logged.push(a.join(' ')); };
-const env = { CHAT_LIMIT: limiter(5), AI: { run: async (model, options) => { calls.push({ model, ...options }); return answer(model); } }, ASSETS: { fetch: async () => new Response(FACTS) } };
+const env = { CHAT_COUNTERS: counters(), AI: { run: async (model, options) => { calls.push({ model, ...options }); return answer(model); } }, ASSETS: { fetch: async () => new Response(FACTS) } };
 const post = (body, { headers = {}, e = env, method = 'POST' } = {}) => { calls = []; return chat(new Request(`${SITE}/api/chat`, { method, headers: { 'cf-connecting-ip': `10.1.0.${++visitor}`, ...headers }, ...(method === 'POST' ? { body: typeof body === 'string' ? body : JSON.stringify(body) } : {}) }), e); };
 const user = (content) => ({ role: 'user', content }), ask = (content, more) => post({ messages: [user(content)] }, more);
 const refused = async (response, status, words) => { const r = await response; assert.equal(r.status, status); assert.match((await r.json()).error, words); assert.equal(r.headers.get('cache-control'), 'no-store'); assert.equal(calls.length, 0, `${status}: the AI is not asked`); };
@@ -63,18 +63,22 @@ r = await ask('hi'); const failed = await r.json();
 assert.equal(r.status, 503); assert.match(failed.error, /contact form/); assert.deepEqual(failed.why, ['5028', 'empty', 'failed', 'failed']); assert.doesNotMatch(JSON.stringify(failed), /secret/);
 assert.ok(calls.every((c) => (c.max_completion_tokens ?? c.max_tokens) === 1500), 'every model has a limit'); assert.equal(logged.length, 4);
 
-// five questions a minute, for each visitor
+// exactly twelve questions in ten minutes, for each visitor, whichever copy of the Worker is asked
 answer = () => ({ response: 'Hi.' });
-const limited = { ...env, CHAT_LIMIT: limiter(5) }, as = (ip) => ask('hi', { e: limited, headers: { 'cf-connecting-ip': ip } });
-for (let i = 0; i < 5; i++) assert.equal((await as('10.9.9.9')).status, 200, `question ${i + 1}`);
-await refused(as('10.9.9.9'), 429, /in a minute/); assert.equal((await as('10.9.9.8')).status, 200, 'others are not stopped');
-const answers = []; for (let i = 1; i <= 200; i++) answers.push((await as(`2001:db8:1:2::${i.toString(16)}`)).status);
-assert.equal(answers.filter((status) => status === 200).length, 5, '200 addresses in one IPv6 block are one visitor');
-for (let i = 0; i < 5001; i++) await limited.CHAT_LIMIT.limit({ key: `crowd ${i}` });
-await refused(as('10.9.9.9'), 429, /in a minute/); // a crowd does not let a stopped visitor back in
-const copy = await import('../worker/chat.js?copy'); calls = [];
+const real = Date.now, start = real(); let clock = start; Date.now = () => clock;
+const limited = { ...env, CHAT_COUNTERS: counters() }, as = (ip) => ask('hi', { e: limited, headers: { 'cf-connecting-ip': ip } });
+for (let i = 0; i < 12; i++) { assert.equal((await as('10.9.9.9')).status, 200, `question ${i + 1}`); clock += 1000; }
+await refused(as('10.9.9.9'), 429, /ten minutes/); assert.equal((await as('10.9.9.8')).status, 200, 'others are not stopped');
+const copy = await import('../worker/chat.js?copy');
 assert.equal((await copy.chat(new Request(`${SITE}/api/chat`, { method: 'POST', headers: { 'cf-connecting-ip': '10.9.9.9' }, body: JSON.stringify({ messages: [user('hi')] }) }), limited)).status, 429, 'another copy of the Worker knows the same count');
-limited.CHAT_LIMIT.next(); assert.equal((await as('10.9.9.9')).status, 200);
-await refused(ask('hi', { e: { ...env, CHAT_LIMIT: undefined } }), 503, /not switched on/);
-await refused(ask('hi', { e: { ...env, CHAT_LIMIT: { limit: async () => { throw new Error('down'); } } } }), 429, /in a minute/);
+clock = start + 599999; await refused(as('10.9.9.9'), 429, /ten minutes/);
+clock = start + 600000; assert.equal((await as('10.9.9.9')).status, 200, 'the first question no longer counts'); await refused(as('10.9.9.9'), 429, /ten minutes/);
+const answers = []; for (let i = 1; i <= 200; i++) answers.push((await as(`2001:db8:1:2::${i.toString(16)}`)).status); assert.equal(answers.filter((status) => status === 200).length, 12);
+await refused(as('2001:db8:1:2:ffff::1'), 429, /ten minutes/); // one IPv6 block is one visitor
+// what a counter keeps: times only, under a hash, and nothing once ten minutes have passed
+assert.ok([...limited.CHAT_COUNTERS.at.keys()].every((id) => /^[0-9a-f]{64}$/.test(id))); assert.ok([...limited.CHAT_COUNTERS.at.values()].every(({ kept }) => [...kept.keys()].join() === 'asked'));
+clock += 599999; await limited.CHAT_COUNTERS.ring(); assert.ok([...limited.CHAT_COUNTERS.at.values()].some(({ kept }) => kept.size)); clock += 1; await limited.CHAT_COUNTERS.ring(); assert.ok([...limited.CHAT_COUNTERS.at.values()].every(({ kept }) => !kept.size));
+Date.now = real;
+await refused(ask('hi', { e: { ...env, CHAT_COUNTERS: undefined } }), 503, /not switched on/);
+await refused(ask('hi', { e: { ...env, CHAT_COUNTERS: { idFromName: (name) => name, get: () => ({ fetch: async () => { throw new Error('down'); } }) } } }), 429, /ten minutes/);
 console.log('All chat checks pass');

@@ -63,7 +63,7 @@ const settings = async (env) => { const page = await (await get('/', { env })).t
 const none = { mixpanelToken: '', mixpanelHost: 'https://api-eu.mixpanel.com', agentEndpoint: '/api/agent-visit', chatEndpoint: '', chatSaved: false };
 assert.deepEqual(await settings({}), none);
 assert.deepEqual(await settings({ AI: {} }), none, 'no chat without a limit');
-assert.deepEqual(await settings({ AI: {}, CHAT_LIMIT: {} }), { ...none, chatEndpoint: '/api/chat' });
+assert.deepEqual(await settings({ AI: {}, CHAT_COUNTERS: {} }), { ...none, chatEndpoint: '/api/chat' });
 assert.deepEqual(await settings({ DB: {} }), { ...none, chatSaved: true });
 assert.deepEqual(await settings({ MIXPANEL_TOKEN: TOKEN, MIXPANEL_HOST: 'https://api-in.mixpanel.com' }), { ...none, mixpanelToken: TOKEN, mixpanelHost: 'https://api-in.mixpanel.com' });
 assert.deepEqual(await settings({ MIXPANEL_TOKEN: TOKEN, MIXPANEL_HOST: "https://evil.test/'" }), { ...none, mixpanelToken: TOKEN }, 'only a Mixpanel address');

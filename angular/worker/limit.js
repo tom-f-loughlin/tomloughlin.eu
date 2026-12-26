@@ -1,5 +1,5 @@
-// Limits that hold for every copy of the Worker. Cloudflare keeps the counts, set under "ratelimits" in wrangler.jsonc.
-// They are kept per Cloudflare location and are not exact: they stop a flood, not the one question too many.
+// Soft limits, set under "ratelimits" in wrangler.jsonc. Cloudflare counts each machine on its own first, so someone who opens
+// new connections gets more than the number says. For an exact count, see chat-counter.js.
 
 /** Who is asking: an IPv4 address, or the first half of an IPv6 one. One home or server owns that whole half, so changing the rest does not help. */
 export const visitorOf = request => {
@@ -10,7 +10,7 @@ export const visitorOf = request => {
   return [...start, ...gap, ...end].slice(0, 4).map(part => parseInt(part, 16).toString(16)).join(':') + '::/64';
 };
 
-/** True while `who` is within the limit. No limit set up, or one that fails, counts as used up: what it protects costs money. */
+/** True while `who` is within the limit, soft or exact. No limit set up, or one that fails, counts as used up: what it protects costs money. */
 export const within = async (limit, who) => {
   try { return (await limit.limit({ key: who })).success; } catch (e) { console.error('limit:', String(e?.message || e).slice(0, 120)); return false; }
 };
