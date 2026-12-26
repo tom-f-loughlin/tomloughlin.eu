@@ -1,21 +1,23 @@
-import type { Page } from '@core/page/page';
+import type { NoView, Page } from '@core/page/page';
 import type { Locale } from '@core/i18n/locale';
+import { LISTED } from '@core/seo/seo';
 import { type JsonLd, PERSON_ID, SITE_ID } from '@core/seo/structured-data';
 import { DEFAULT_LANGUAGE } from '@content/languages';
 import { SERVICES } from '@content/portfolio';
 import { SITE } from '@content/site';
 
 /** The sections take their words from the `t` pipe, so the home page has search data only. */
-export const homePage = (locale: Locale): Page<null> => {
+export const homePage = (locale: Locale): Page<NoView> => {
   const { title, description } = wordsFor(locale);
-  return { view: null, seo: { title, description, path: '/', language: locale.language, type: 'profile', data: profile(locale, title, description) } };
+  return { found: true, view: {}, seo: { ...LISTED, title, description, path: '/', language: locale.language, type: 'profile', data: profile(locale, title, description) } };
 };
 
 /** The home page with the game open. It has its own title and picture for people who share it. */
-export const hockeyPage = ({ language }: Locale): Page<null> => ({
-  view: null,
+export const hockeyPage = ({ language }: Locale): Page<NoView> => ({
+  found: true,
+  view: {},
   seo: {
-    title: 'You’re in goal: field hockey by Tom Loughlin', description: 'Five shots. Save three. A small 3D field hockey game in your browser.', path: '/hockey', language, translated: false,
+    ...LISTED, title: 'You’re in goal: field hockey by Tom Loughlin', description: 'Five shots. Save three. A small 3D field hockey game in your browser.', path: '/hockey', language, translated: false,
     image: { path: '/models/share.jpg', width: 1200, height: 600, alt: 'A field hockey player runs at the goal, seen by the goalkeeper' },
   },
 });

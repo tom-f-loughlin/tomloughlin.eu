@@ -1,5 +1,6 @@
 import type { Locale } from '@core/i18n/locale';
-import type { PageOf } from '@core/page/page';
+import { NO_PAGE, type PageOf } from '@core/page/page';
+import { LISTED } from '@core/seo/seo';
 import { readingData } from '@core/seo/structured-data';
 import { ARTICLE, type Block, type BlockKind, type Line } from '@content/article';
 import type { Language } from '@content/languages';
@@ -11,15 +12,16 @@ export type ArticleBlock = Block<string>;
 export interface ArticleView { readonly reading: Reading; readonly publishedLabel: string; readonly published: string; readonly date: string; readonly blocks: readonly ArticleBlock[] }
 
 export const articlePage: PageOf<ArticleView> = (locale: Locale, slug) => {
-  if (slug !== ARTICLE.slug) return undefined;
+  if (slug !== ARTICLE.slug) return NO_PAGE;
   const { language, link, content: { ui, article } } = locale, { published } = ARTICLE, path = `/writing/${ARTICLE.slug}` as const;
   const { title, summary, tags } = article, words = wordsIn(article.texts);
   return {
+    found: true,
     view: {
       publishedLabel: ui.published, published, date: dateIn(language, published), blocks: ARTICLE.blocks.map((block) => fill(block, words)),
       reading: { path, title, summary, tags, back: { href: `${link('/')}#writing`, label: ui.backToWriting }, contact: { href: `${link('/')}#contact`, label: ui.discussSystem } },
     },
-    seo: { title: `${title} | ${SITE.name}`, description: summary, path, language, type: 'article', data: readingData(locale, { type: 'BlogPosting', url: SITE.origin + link(path), title, summary, tags, published }) },
+    seo: { ...LISTED, title: `${title} | ${SITE.name}`, description: summary, path, language, type: 'article', data: readingData(locale, { type: 'BlogPosting', url: SITE.origin + link(path), title, summary, tags, published }) },
   };
 };
 
