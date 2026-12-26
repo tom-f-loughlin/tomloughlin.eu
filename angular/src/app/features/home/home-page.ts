@@ -31,6 +31,9 @@ import { Writing } from './sections/writing/writing';
     </main>
     <app-contact />
     <app-search-dialog /><app-place-dialog /><app-brief-dialog /><app-agents-dialog /><app-quest-dialog /><app-hockey-dialog /><app-chat />
+    <!-- public/stage.js draws in these: the component outlines, the confetti and the short messages -->
+    <div id="xr" aria-hidden="true"></div><canvas id="fx" hidden aria-hidden="true"></canvas>
+    <div id="toast" class="glass" role="status" hidden><span></span><button type="button"></button></div>
   `,
   styleUrl: './styles/home.css',
   encapsulation: ViewEncapsulation.None,

@@ -653,7 +653,9 @@ const kick=stage($('d20c'),{draw});$('d20').onclick=()=>{face=++rolls%8===0?19:r
 
 /* ---------- 8b. the die edits the photo: colour, weather, confetti on a 20. The face itself is never altered. ---------- */
 later(()=>{
-const t=$('toon'),cap=$('capT'),pic=$('pic'),img=$('me'),ph=$('ph');let before='';ph.setAttribute('href',img.src);
+const t=$('toon'),cap=$('capT'),pic=$('pic'),img=$('me'),ph=$('ph');let before='';
+// the drawing uses the same photo, once the page itself has loaded it
+const same=()=>ph.setAttribute('href',img.src);if(img.complete&&img.naturalWidth)same();else img.addEventListener('load',same,{once:true});
 const SAY={dead:'Natural 1. Rain on.',sad:'Low roll. Clouding over.',ok:'A solid roll. The photo as taken.',happy:'Good roll. Warmer, with sparkle.',alive:'Natural 20. Confetti on!'};
 const frame=m=>{const w=pic.clientWidth,h=pic.clientHeight,k=Math.max(w/385,h/456),sw=w/k,sh=h/k;t.setAttribute('viewBox',`${(385-sw)*.22} ${m==='alive'?0:(456-sh)*.3} ${sw} ${sh}`)};
 X.roll=()=>{$('d20t').textContent='Rolling';if(!before)before=cap.textContent;if(innerWidth<=900){const r=pic.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight)pic.scrollIntoView({block:'center',behavior:still?'auto':'smooth'})}};
