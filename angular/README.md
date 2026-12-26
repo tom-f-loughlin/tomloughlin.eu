@@ -25,7 +25,7 @@
 
 ## How a page is made
 
-The route loads the language, then calls a plain function: `(locale, slug) => { seo, view }`. The search data goes into the head. The component gets `view` as its only input. Pages are built as finished HTML. `tools/finish.mjs` takes out the Angular code, because these pages need no script.
+The route loads the language, then calls a plain function: `(locale, slug) => { seo, view }`. The search data goes into the head. The component gets `view` as its only input. Pages are built as finished HTML. `tools/finish.mjs` takes out the Angular code, because no page needs it. Only the home page runs scripts: `public/d3-lite.js` and `public/stage.js`.
 
 ## Commands
 
@@ -38,7 +38,8 @@ The route loads the language, then calls a plain function: `(locale, slug) => { 
 
 ## Known gaps
 
-- `src/app/features/home/sections/contact` and `stage/` are not in this copy.
+- `public/stage.js` is one large plain script. Move it into components one part at a time.
+- The favicon and touch icon still come from the old site, so the preview does not have them.
 - `home.css` is still one 52 KB file in the old order. Split it per section when the home page can be compared with the live one.
 - The Worker's chat and visit files are the ones from the current site, still in JavaScript.
 - In `src/app/content/portfolio.ts`, jobs and quotes are typed, but the home page does not render them in HTML yet.
