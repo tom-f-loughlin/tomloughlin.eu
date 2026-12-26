@@ -78,7 +78,7 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   p.$('qF').click();
   await p.run(1000);
   assert.match(text(p.$('qM')), /^“I had the pleasure .+ him\.”$/);
-  assert.ok(p.document.querySelector('#qM mark'), 'the highlight is marked in the full text');
+  assert.ok(p.document.querySelector('#qM strong'), 'the highlight is marked in the full text');
 
   // the page checks itself, breaks a rule and heals
   p.$('run').click();
@@ -205,7 +205,7 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   assert.equal(text(p.$('d20t')), german.text['Roll me'], 'a text written later is translated too');
   const w = p.document.createTreeWalker(p.document.body, 4), english = [];
   // the same parts that stage.js leaves in English
-  while (w.nextNode()) { const t = text(w.currentNode), to = german.text[t]; if (to && to !== t && !w.currentNode.parentElement.closest('script,style,code,pre,#copy0,#tqL,#agents,#log,#rink,#qM,#qBy,#qAll')) english.push(t); }
+  while (w.nextNode()) { const t = text(w.currentNode), to = german.text[t]; if (to && to !== t && !w.currentNode.parentElement.closest('script,style,code,pre,#copy0,#agents')) english.push(t); }
   assert.deepEqual(english, [], 'still English on the German page');
   clean(p, 'German');
   p.close();
@@ -214,6 +214,43 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   assert.equal(text(offline.document.querySelector('#roles time')), '2022–heute', 'what is on the page stays German without the words, and works');
   clean(offline, 'German without its words');
   offline.close();
+}
+
+// nothing on the German page is English, whatever the visitor opens. Names stay as they are
+{
+  const messages = (language) => Object.values(JSON.parse(fs.readFileSync(new URL(`../src/app/content/${language}.json`, import.meta.url), 'utf8')));
+  const english = new Set(messages('en').filter((t) => !/[{<]/.test(t))), translated = new Set(messages('de'));
+  // words that a German text does not have
+  const ENGLISH = /\b(the|and|you|your|of|with|this|that|is|are|to|from|saved|missed|shot|found|back|try|page|not|for|it|my|one)\b/i;
+  const p = await open('/de', { settings: { chatEndpoint: '/api/chat' }, calm: true, fetch: async (address) => (address.startsWith('/api/chat') ? Response.json({ error: 'no' }, { status: 429 }) : files(address)) });
+  await p.run(3000);
+  const left = (where) => {
+    const found = [], look = (raw, e) => {
+      const t = raw.replace(/\s+/g, ' ').trim();
+      if (!t || translated.has(t) || e.closest('script,style,code,pre,#copy0,#agents,#lg,#xr,#tqL .u')) return;
+      if (english.has(t) || ENGLISH.test(t.replace(/Dublin Institute of Technology|Business and Computing/g, ''))) found.push(t);
+    };
+    const w = p.document.createTreeWalker(p.document.body, 4); while (w.nextNode()) look(w.currentNode.data, w.currentNode.parentElement);
+    for (const name of ['aria-label', 'aria-valuetext', 'placeholder', 'alt', 'title']) for (const e of p.$$(`body [${name}]`)) look(e.getAttribute(name), e);
+    assert.deepEqual(found, [], `still English on the German page: ${where}`);
+  };
+  left('at first');
+  for (const id of ['rxB', 'dotsB', 'storesB']) p.$(id).click();
+  await p.run(50); assert.equal(text(p.$('rxB')), 'Einen Store einführen'); left('case studies');
+  p.$$('#rows button')[0].click(); await p.run(20); assert.equal(text(p.$('res')), 'LINE_4 ist weg. Schlagen Sie sie jetzt vor.');
+  p.$$('#ask button')[0].click(); await p.run(20); assert.match(text(p.$('res')), /Keine Zeile, also läuft nichts\.$/); left('the registry');
+  p.$('run').click(); await p.run(3000); assert.equal(text(p.$('chkT')), '8 von 8 bestanden.', text(p.$('chkL'))); left('the self-check');
+  p.$('brk').click(); await p.run(8000); assert.match(text(p.$('chkT')), /^In .+ Sekunden repariert/); left('a broken rule');
+  p.$('tqB').click(); await p.run(50); assert.match(text(p.$('tqL')), /^Hallo\. Fragen Sie mich/);
+  p.$('tqI').value = 'Close'; submit(p, 'tqF'); await p.run(100);
+  assert.match(text(p.$('tqL').lastChild), /^Das sind viele Fragen/); assert.equal(text(p.$$('#tqL .u')[0]), 'Close', 'the words of the visitor are never translated'); left('the chat');
+  const search = async (words) => { p.$('find').click(); p.$('pq').value = words; p.$('pq').oninput({ target: p.$('pq') }); await p.run(20); left(`search for ${words}`); return text(p.$('pl')); };
+  for (const [asked, answer] of [['verfügbar', 'Ist Tom verfügbar?'], ['Einzelhandel', 'Einzelhandel, 300+ Filialen'], ['available', 'Ist Tom verfügbar?'], ['zzzz', 'Keine Treffer']]) assert.ok((await search(asked)).includes(answer), `search for ${asked}: ${text(p.$('pl'))}`);
+  for (const what of ['log', 'brief', 'xray', 'hockey']) { p.$$(`[data-do=${what}]`)[0].click(); await p.run(60); left(what); }
+  assert.match(text(p.$('iceT')), /^Schuss 1 von 5/);
+  p.$('d20').click(); await p.run(1700); left('the die');
+  clean(p, 'German, everything opened');
+  p.close();
 }
 
 // the chat
@@ -230,7 +267,7 @@ for (const [path, options] of [['/', {}], ['/', { calm: true, width: 390 }], ['/
   assert.equal(await ask('markup?'), '<img src=x onerror=alert(1)>');
   assert.equal(p.$$('#tqL img').length, 0, 'an answer is text, never HTML');
   answer = async () => Response.json({ error: 'Too many.' }, { status: 429 });
-  assert.equal(await ask('again?'), 'Too many.');
+  assert.match(await ask('again?'), /^That is a lot of questions\. .+ ten minutes/, 'the page has its own words for the limit, so they can be translated');
   answer = async () => { throw new Error('offline'); };
   assert.match(await ask('hello?'), /^No connection/);
   const sent = p.requests.length;

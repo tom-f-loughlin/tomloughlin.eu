@@ -7,8 +7,8 @@ export type Period = { readonly from: string; readonly to?: string } | { readonl
 /** The big number of a job. One with a word in it is a message. */
 export type Figure = { readonly value: string } | { readonly key: TextKey };
 export interface Job { readonly company: string; readonly role: TextKey; readonly period: Period; readonly figure?: Figure; readonly figureText?: TextKey; readonly motto?: TextKey; readonly points: readonly { readonly lead?: TextKey; readonly text: TextKey }[]; readonly skills: readonly Skill[] }
-/** Said by real people, so these stay in the language they were written in. */
-export interface Quote { readonly person: string; readonly role: string; readonly highlight: string; readonly full: string }
+/** Said by real people. The English is word for word theirs, and the page says when it shows a translation. The best words of `full` are bold. */
+export interface Quote { readonly person: string; readonly role: TextKey; readonly short: TextKey; readonly full: TextKey }
 
 export const SKILLS = [
   "Angular",
@@ -249,46 +249,11 @@ export const FLOW: readonly { readonly name: TextKey; readonly text: TextKey }[]
 ];
 
 export const QUOTES: readonly Quote[] = [
-  {
-    "person": "Jan Macek",
-    "role": "Vice President, Workday. Same team",
-    "highlight": "his exceptional drive and architectural vision make him a standout engineer",
-    "full": "I had the pleasure collaborating with Tom, and his exceptional drive and architectural vision make him a standout engineer. Rather than just focusing on isolated features, he consistently takes ownership of the big picture, turning brilliant ideas into high-impact platform realities. He spearheaded critical foundational work while also stepping in to rescue and lead complex, cross-team initiatives like our People Analytics i18n rollout and Admin Central UI architecture. What sets Tom apart is his deep understanding of the analytical product domain combined with a fearless curiosity; he never hesitates to ask tough questions and dig deeper to find the right solution. Any organization looking for a Staff Frontend or UI Architect who delivers at scale would be lucky to have him."
-  },
-  {
-    "person": "Jakub Sedlacek",
-    "role": "Software Engineer, Bühler Group. Same team",
-    "highlight": "one of the most creative and fast adapting colleagues I had the luck working with",
-    "full": "Tom is one of the most creative and fast adapting colleagues I had the luck working with. From discussing architectural concepts and choices to implementation, he is capable to easily keep up with changing requirements and specifications in his design, while still having enough foresight to put an optimization here and process convenience there."
-  },
-  {
-    "person": "Eric Viazmensky",
-    "role": "Building engineers, building products. Cross-team",
-    "highlight": "He has an uncanny ability to read through code and understand the strengths and weaknesses of it.",
-    "full": "To put it simply, Tom is an excellent problem solver. He has an uncanny ability to read through code and understand the strengths and weaknesses of it. He is excellent at balancing the need for best practices with the need to produce working code — pragmatic enough to understand that sometimes ‘good enough’ is better than perfect."
-  },
-  {
-    "person": "Julián Cárdenas González",
-    "role": "Full-Stack Engineer, Deel. Tom was his senior",
-    "highlight": "provides solutions which are clever, clean and on time",
-    "full": "Tom is a great developer and a great team lead. Always keen to help, great problem solver, and remarkable coding skills. Passionate about his job, provides solutions which are clever, clean and on time."
-  },
-  {
-    "person": "Ján Pavlík",
-    "role": "AI Product Designer, Česká spořitelna. Same team",
-    "highlight": "He brought new perspective to Bühler and was truly amazing to work with.",
-    "full": "Tom was an outstanding colleague of mine. He brought new perspective to Bühler and was truly amazing to work with. If you are looking not only for an amazing developer but a great person — or DnD player — Tom is the right person :)"
-  },
-  {
-    "person": "Deniz Mehmed",
-    "role": "Frontend Engineer, Intruder. Tom was his team lead",
-    "highlight": "always willing to help, mentoring with tips, leaving nice and constructive tips in the pull requests",
-    "full": "I had Tom as team leader and he did that job very well — always willing to help, mentoring with tips, leaving nice and constructive tips in the pull requests. Very glad I got to work with him."
-  },
-  {
-    "person": "Padraig Loughlin",
-    "role": "Lecturer in Computing, IT Carlow (ret.). Mentor",
-    "highlight": "a combination of technical ability and great social skills",
-    "full": "Tom has a combination of technical ability and great social skills. He will fit in anywhere and with any other team members."
-  }
+  { "person": "Jan Macek", "role": "home.words.macek.role", "short": "home.words.macek.short", "full": "home.words.macek.full" },
+  { "person": "Jakub Sedlacek", "role": "home.words.sedlacek.role", "short": "home.words.sedlacek.short", "full": "home.words.sedlacek.full" },
+  { "person": "Eric Viazmensky", "role": "home.words.viazmensky.role", "short": "home.words.viazmensky.short", "full": "home.words.viazmensky.full" },
+  { "person": "Julián Cárdenas González", "role": "home.words.cardenas.role", "short": "home.words.cardenas.short", "full": "home.words.cardenas.full" },
+  { "person": "Ján Pavlík", "role": "home.words.pavlik.role", "short": "home.words.pavlik.short", "full": "home.words.pavlik.full" },
+  { "person": "Deniz Mehmed", "role": "home.words.mehmed.role", "short": "home.words.mehmed.short", "full": "home.words.mehmed.full" },
+  { "person": "Padraig Loughlin", "role": "home.words.loughlin.role", "short": "home.words.loughlin.short", "full": "home.words.loughlin.full" },
 ];

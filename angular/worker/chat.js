@@ -3,7 +3,7 @@
 import { askerOf, maySave, save } from './chat-log.js';
 import { exact } from './chat-counter.js';
 import { visitorOf, within } from './limit.js';
-const LONGEST = 8000; // bytes
+const LONGEST = 16000; // bytes: seven messages of 600 letters, and a Japanese letter takes three
 // Tried in this order. Some models think before they answer: thinking is switched off, and the limit leaves room if one thinks anyway.
 const MODELS = [
   ['@cf/zai-org/glm-4.7-flash', { chat_template_kwargs: { enable_thinking: false } }],

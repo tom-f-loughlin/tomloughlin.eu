@@ -36,7 +36,7 @@ for (const language of LANGUAGES) {
   const words = JSON.parse(fs.readFileSync(new URL(`../src/app/content/${language}.json`, import.meta.url), 'utf8'));
   const page = squeeze(new JSDOM(read(language === DEFAULT_LANGUAGE ? 'index.html' : `${pathIn(language, '/').slice(1)}.html`)).window.document.body.textContent);
   const wanted = [...SERVICES.flatMap((s) => [s.name, s.fit, s.summary, ...s.results, s.proof]), ...JOBS.flatMap((j) => [j.role, ...j.points.map((p) => p.text)])].map((key) => words[key]);
-  for (const text of [...wanted, ...JOBS.map((j) => j.company), ...QUOTES.flatMap((q) => [q.person, q.role, q.full])]) assert.ok(page.includes(squeeze(text)), `${language}: “${text}” is not on the page`);
+  for (const text of [...wanted, ...JOBS.map((j) => j.company), ...QUOTES.flatMap((q) => [q.person, words[q.role], words[q.full].replace(/<\/?strong>/g, '')])]) assert.ok(page.includes(squeeze(text)), `${language}: “${text}” is not on the page`);
 }
 
 const robots = read('robots.txt'), map = read('sitemap.xml');

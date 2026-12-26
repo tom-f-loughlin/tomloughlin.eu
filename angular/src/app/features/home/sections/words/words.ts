@@ -1,19 +1,16 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { LocaleStore } from '@core/i18n/locale';
 import { TextPipe } from '@core/i18n/pipes';
-import { type Quote, QUOTES } from '@content/portfolio';
-
-/** The best words as a sentence of their own, and the full text cut around them. */
-const partsOf = ({ highlight, full, person, role }: Quote) => {
-  const [before = '', after = ''] = full.split(highlight);
-  return { person, role, highlight, before, after, short: highlight.charAt(0).toUpperCase() + highlight.slice(1).replace(/\.$/, '') + '.' };
-};
+import { RichText } from '@shared/reading/rich-text';
+import { QUOTES } from '@content/portfolio';
 
 @Component({
   selector: 'app-words',
-  imports: [TextPipe],
+  imports: [RichText, TextPipe],
   templateUrl: './words.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Words {
-  protected readonly quotes = QUOTES.map(partsOf);
+  private readonly locale = inject(LocaleStore).current();
+  protected readonly quotes = QUOTES.map((quote) => ({ ...quote, parts: this.locale.parts({ text: quote.full, slots: {} }) }));
 }

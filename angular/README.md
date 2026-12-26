@@ -56,9 +56,9 @@ A story is a `.stories.ts` file beside its component. Its words come from the re
 
 - `public/stage.js` is one large plain script. Move it into components one part at a time.
 - `public/stage.js` still writes English and finds the translation by the English words. When a part moves into a component, use its keys instead.
-- Some texts are in English only: the dialogs for AI agents, the game and the quest log, the self-check, search and chat messages, a few labels for screen readers, and the not-found page.
+- In English only, on purpose: the dialog for AI agents, the prepared email to Tom and the not-found page.
+- The translations, those of the recommendations too, were written by an AI. No native speaker has read them yet.
 - The favicon and touch icon still come from the old site, so the preview does not have them.
 - `home.css` is still one 52 KB file in the old order. Split it per section when the home page can be compared with the live one.
 - The Worker's chat and visit files are the ones from the current site, still in JavaScript.
-- Search on the home page finds sections by their English names only.
 - Visit counts name some buttons and form choices in the language of the page, not in English.

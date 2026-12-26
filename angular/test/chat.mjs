@@ -24,18 +24,18 @@ await refused(post(null, { method: 'GET' }), 405, /POST/);
 await refused(ask('hi', { e: { ...env, AI: undefined } }), 503, /not switched on/);
 await refused(ask('hi', { headers: { origin: 'https://evil.test' } }), 403, /own site/);
 await refused(ask('hi', { headers: { origin: 'null' } }), 403, /own site/);
-await refused(ask('hi', { headers: { 'content-length': '8001' } }), 413, /too long/);
+await refused(ask('hi', { headers: { 'content-length': '16001' } }), 413, /too long/);
 // a body that arrives in pieces and does not say how long it is
 const stream = (size, seen = {}) => { let left = size; return new ReadableStream({ pull(c) { if (left <= 0) return c.close(); const n = Math.min(left, 1000); left -= n; seen.sent = size - left; c.enqueue(new Uint8Array(n).fill(32)); }, cancel() { seen.stopped = true; } }); };
 const send = (body) => { calls = []; return chat(new Request(`${SITE}/api/chat`, { method: 'POST', headers: { 'cf-connecting-ip': '10.2.0.1' }, body, duplex: 'half' }), env); };
-const big = {}; await refused(send(stream(5e6, big)), 413, /too long/); assert.ok(big.stopped && big.sent < 12000, 'it stops reading early');
+const big = {}; await refused(send(stream(5e6, big)), 413, /too long/); assert.ok(big.stopped && big.sent < 20000, 'it stops reading early');
 const exact = (size) => { const text = JSON.stringify({ messages: [user('hi')] }); return new Blob([text, ' '.repeat(size - text.length)]).stream(); };
-assert.equal((await send(exact(8000))).status, 200); await refused(send(exact(8001)), 413, /too long/);
-await refused(post({ messages: [user('é'.repeat(4000))] }), 413, /too long/); // bytes count, not letters
+assert.equal((await send(exact(16000))).status, 200); await refused(send(exact(16001)), 413, /too long/);
+await refused(post({ messages: [user('é'.repeat(8000))] }), 413, /too long/); // bytes count, not letters
 for (const broken of ['', '{', '{"messages":[']) await refused(post(broken), 400, /could not be read/);
 for (const empty of [null, 7, 'text', [], {}, { messages: 'hi' }, { messages: [] }, { messages: [null, 3] }, { messages: [user(' \n ')] }, { messages: [user('\u0000')] }]) await refused(post(JSON.stringify(empty)), 400, /Ask a question/);
 await refused(post({ messages: [user('hi'), { role: 'assistant', content: 'hello' }] }), 400, /Ask a question/);
-assert.equal((await ask('hi', { headers: { origin: SITE, 'content-length': '8000' } })).status, 200);
+assert.equal((await ask('hi', { headers: { origin: SITE, 'content-length': '16000' } })).status, 200);
 
 // limits on what the AI reads
 await ask(`a\u0007b${'x'.repeat(700)}`);

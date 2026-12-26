@@ -147,7 +147,7 @@ describe('the work', () => {
 describe('the about part', () => {
   it('shows Tom, and the figures the way the language writes them', async () => {
     const about = await render(About, 'de');
-    expect(nameFor(one(about, 'img'))).toMatch(/^Portrait of Tom Loughlin/);
+    expect(nameFor(one(about, 'img'))).toMatch(/^Porträt von Tom Loughlin/);
     expect(textsIn(about, '.ps dd')).toContain('35.000');
     expect(textsIn(about, '.facts dt').length).toBe(4);
   });
@@ -178,8 +178,9 @@ it('the jobs are on the page in the language of the reader, the first one open',
 it('every recommendation is on the page, with its best words marked', async () => {
   const words = await render(Words);
   expect(textsIn(words, '#qAll figure')).toHaveLength(7);
-  expect(textsIn(words, '#qAll mark').every((mark) => mark.length > 20)).toBe(true);
+  expect(textsIn(words, '#qAll strong').every((best) => best.length > 20)).toBe(true);
   expect(textIn(words, '#qM')).toBe('“His exceptional drive and architectural vision make him a standout engineer.”');
+  expect(textIn(await render(Words, 'de'), '#qM')).toMatch(/^„Sein außergewöhnlicher Antrieb .+“$/);
 });
 
 it('writes dates, numbers and the language name the way the reader does', async () => {
