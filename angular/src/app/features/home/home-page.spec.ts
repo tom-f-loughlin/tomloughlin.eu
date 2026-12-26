@@ -31,7 +31,8 @@ describe('the home page', () => {
   });
   it.each(LANGUAGES)('has a name for every control and shows no message key in %s', async (language) => {
     const page = await render(HomePage, language);
-    const nameless = [...page.querySelectorAll('a, button, input:not([hidden]), select, textarea, summary, dialog, [role=dialog], [role=img], [role=slider]')].filter((control) => !nameFor(control));
+    // the button of #toast is hidden, and gets its words from stage.js when it is shown
+    const nameless = [...page.querySelectorAll('a, button, input:not([hidden]), select, textarea, summary, dialog, [role=dialog], [role=img], [role=slider]')].filter((control) => !nameFor(control) && !control.closest('#toast[hidden]'));
     expect(nameless.map((control) => control.outerHTML)).toEqual([]);
     expect(wordsOf(page.textContent)).not.toMatch(/\b(common|home|article)\.[a-z]+\.[a-z]/i);
   });
